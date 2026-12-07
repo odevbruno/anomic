@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pontus by 4nomic — a sua empresa dentro dos agentes</title>
+<meta name="description" content="Pontus by 4nomic: o catálogo próprio de uma empresa dentro do ChatGPT, Muse e Claude, com fechamento no WhatsApp com Pix. v1 com servidor MCP real; demonstração com dados fictícios.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="logo">
+      <!-- Logo Pontus: traços em gradiente convergindo do caos para um ponto central -->
+      <svg viewBox="0 0 100 100" aria-label="Logo Pontus">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ff7a45"/><stop offset=".35" stop-color="#ff3e7a"/>
+          <stop offset=".7" stop-color="#7c5cfc"/><stop offset="1" stop-color="#2f80ed"/>
+        </linearGradient></defs>
+        <g stroke="url(#g)" stroke-width="7.5" stroke-linecap="round">
+          <line x1="20" y1="14" x2="42" y2="38"/><line x1="80" y1="14" x2="58" y2="38"/>
+          <line x1="12" y1="50" x2="36" y2="50"/><line x1="88" y1="50" x2="64" y2="50"/>
+          <line x1="20" y1="86" x2="42" y2="62"/><line x1="80" y1="86" x2="58" y2="62"/>
+        </g>
+        <circle cx="50" cy="50" r="7" fill="url(#g)"/>
+      </svg>
+      <span class="wordmark">pontus<small>by 4nomic</small></span>
+    </div>
+    <span class="badge">v1 · demonstração · dados fictícios</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>A sua empresa dentro dos agentes. Só ela.</h1>
+  <p class="lead">O Pontus é o catálogo próprio de <b>uma empresa</b> dentro do ChatGPT, do Muse e do Claude — sem concorrente ao lado, sem comparação de lojas. O cliente pergunta, o agente responde só com o catálogo dela, e o fechamento acontece no WhatsApp, com Pix.</p>
+  <div class="notice"><b>Loja demonstrativa fictícia:</b> <span id="nome-loja-notice">TecnoPonto</span> — Eletrônicos. Todos os produtos, preços e estoques são fictícios, só para testar o fluxo. Nenhuma loja real está conectada e nenhum pedido real é feito.</div>
+
+  <div class="tabs">
+    <button class="active" data-tab="catalogo">📦 Catálogo</button>
+    <button data-tab="chat">💬 Chat do agente</button>
+    <button data-tab="pedido">🧾 Meu pedido</button>
+    <button data-tab="gerenciador">⚙️ Gerenciador</button>
+  </div>
+
+  <section class="panel active" id="tab-catalogo">
+    <input id="busca" type="search" placeholder="Buscar no catálogo da TecnoPonto… (ex.: fone, notebook)" style="width:100%;padding:11px 16px;border:1px solid var(--line);border-radius:999px;font-size:14px;margin-bottom:14px">
+    <div class="grid" id="grid-catalogo"></div>
+  </section>
+
+  <section class="panel" id="tab-chat">
+    <div class="chatbox">
+      <div class="agentbar">
+        <strong id="agent-nome">Agente da TecnoPonto</strong>
+        <select id="agente">
+          <option>Muse</option><option>ChatGPT</option><option>Claude</option>
+        </select>
+        <span class="mcp">MCP · catalogo.consultar · só o catálogo da TecnoPonto</span>
+      </div>
+      <div class="messages" id="messages">
+        <div class="msg agent">Olá! Eu sou o agente da TecnoPonto. Pergunte por um produto — eu respondo só com o nosso catálogo, com preço e estoque de verdade (da demonstração). Quer um fone, um notebook ou um smartwatch?</div>
+      </div>
+      <div class="chips">
+        <button>Qual o melhor fone até 300 reais?</button>
+        <button>Tem notebook em estoque?</button>
+        <button>Quero um smartwatch</button>
+        <button>Qual celular mais barato?</button>
+      </div>
+      <div class="inputrow">
+        <input id="chat-input" placeholder="Pergunte ao agente da TecnoPonto…" autocomplete="off">
+        <button class="btn" id="chat-send">Enviar</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="tab-pedido">
+    <div class="pedido">
+      <h2 style="margin-top:0" id="pedido-titulo">Meu pedido — TecnoPonto</h2>
+      <div id="pedido-conteudo"></div>
+      <div id="confirmacao"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+        <button class="btn" id="btn-whats" disabled>Fechar no WhatsApp com Pix</button>
+        <a class="btn ghost" id="whats-link" href="#" target="_blank" rel="noopener" style="display:none;text-decoration:none">Abrir conversa no WhatsApp</a>
+        <button class="btn ghost" id="btn-paguei" style="display:none">Já paguei (simulação)</button>
+      </div>
+      <div id="pix-area" style="display:none">
+        <p><b>Pix copia e cola — SIMULADO (código fictício, demonstração):</b></p>
+        <div class="pixbox" id="pix-codigo"></div>
+        <button class="btn ghost" id="btn-copiar-pix">Copiar código Pix</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="tab-gerenciador">
+    <div class="pedido">
+      <h2 style="margin-top:0">Gerenciador da loja — <span id="ger-nome-titulo">TecnoPonto</span></h2>
+      <p style="color:var(--muted);font-size:13px;margin-top:0">Painel do dono da loja (demonstração). O que você mudar aqui é salvo no servidor e passa a valer na hora no catálogo, no chat do agente, no pedido e no MCP — em qualquer navegador ou dispositivo. Nenhuma loja real está conectada.</p>
+      <div id="ger-aviso" class="notice" style="display:none"></div>
+
+      <h3>1 · Dados da empresa</h3>
+      <div class="formgrid">
+        <label>Nome da loja<input id="ger-nome" type="text"></label>
+        <label>Segmento<input id="ger-segmento" type="text"></label>
+        <label>WhatsApp (como aparece)<input id="ger-whatsapp" type="text" placeholder="(71) 99999-0000"></label>
+        <label>WhatsApp (só números, com DDI)<input id="ger-whatsapp-numero" type="text" placeholder="5571999990000"></label>
+        <label class="wide">Horário de atendimento<input id="ger-horario" type="text"></label>
+        <label class="wide">Entrega<textarea id="ger-entrega" rows="2"></textarea></label>
+        <label class="wide">Pagamento<textarea id="ger-pagamento" rows="2"></textarea></label>
+        <label class="wide">Garantia<textarea id="ger-garantia" rows="2"></textarea></label>
+        <label class="wide">Endereço<input id="ger-endereco" type="text"></label>
+        <label class="wide">Sobre a loja<textarea id="ger-sobre" rows="2"></textarea></label>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn" id="btn-salvar-loja">Salvar dados da empresa</button>
+        <button class="btn ghost" id="btn-reset-demo">Restaurar dados da demonstração</button>
+      </div>
+
+      <h3>2 · Produtos do catálogo</h3>
+      <p style="color:var(--muted);font-size:13px">Adicione, edite ou remova produtos. O agente responde a partir desta lista — se você mudar um preço ou zerar o estoque aqui, o chat passa a responder com o valor novo.</p>
+      <div class="formgrid">
+        <input id="prod-id" type="hidden">
+        <label>Nome do produto<input id="prod-nome" type="text" placeholder="Ex.: Fone sem fio Pulse Air"></label>
+        <label>Categoria<input id="prod-categoria" type="text" placeholder="Ex.: Áudio"></label>
+        <label>Preço (R$)<input id="prod-preco" type="number" min="0" step="0.01" placeholder="249.90"></label>
+        <label>Estoque (un.)<input id="prod-estoque" type="number" min="0" step="1" placeholder="14"></label>
+        <label class="wide">Descrição<textarea id="prod-desc" rows="2" placeholder="Ex.: Bluetooth 5.3, até 30h de bateria."></textarea></label>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn" id="btn-salvar-produto">Adicionar produto</button>
+        <button class="btn ghost" id="btn-cancelar-edicao" style="display:none">Cancelar edição</button>
+      </div>
+      <div id="lista-produtos" style="margin-top:14px"></div>
+
+      <h3>3 · Conexão MCP</h3>
+      <p style="color:var(--muted);font-size:13px">O Pontus expõe o catálogo e os dados desta loja para os agentes via MCP — <b>servidor real, no ar</b> (Streamable HTTP, endpoint <code>/api/mcp</code>). O agente da demonstração nesta página consulta o mesmo catálogo pelo navegador; o ChatGPT e o Claude consultam o mesmo servidor pelo endpoint.</p>
+      <div class="codebox" id="mcp-detalhes"></div>
+      <p style="color:var(--muted);font-size:13px">Ferramentas MCP (reais): <code>catalogo.consultar</code> · <code>catalogo.cotar</code> · <code>loja.info</code> — todas respondem só com os dados desta loja, nunca de outra. Conecte o endpoint no ChatGPT (modo Desenvolvedor) ou no Claude (conector personalizado). Não há app publicado no diretório do ChatGPT.</p>
+
+      <h3>4 · Link para divulgar a loja nos agentes</h3>
+      <p style="color:var(--muted);font-size:13px">Gere o link da loja e divulgue no Instagram, no WhatsApp ou no balcão. O link abre a página da loja no Pontus. Para o cliente usar a loja <i>dentro</i> do ChatGPT ou do Claude, ele conecta o endpoint MCP (seção 3) — não há app publicado no diretório do ChatGPT.</p>
+      <div class="formgrid">
+        <label class="wide">Link da loja (universal)<input id="link-universal" type="text" readonly></label>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0">
+        <button class="btn" id="btn-copiar-link">Copiar link da loja</button>
+        <button class="btn ghost" id="btn-gerar-links">Gerar links por canal</button>
+      </div>
+      <div id="links-canais"></div>
+      <p style="color:var(--muted);font-size:13px" id="link-preview"></p>
+    </div>
+  </section>
+
+  <section style="margin-top:28px">
+    <h2>Como funciona</h2>
+    <ol style="line-height:1.8;color:var(--muted)">
+      <li><b>Catálogo próprio:</b> a empresa cadastra produtos, preços e estoque uma única vez — no <b>Gerenciador</b>, junto com os dados da empresa (horário, entrega, pagamento, garantia).</li>
+      <li><b>Dentro dos agentes:</b> via MCP, o catálogo fica acessível no ChatGPT, no Muse e no Claude — só o dela.</li>
+      <li><b>Atendimento completo:</b> a IA responde dúvidas, consulta preço e disponibilidade e monta o orçamento.</li>
+      <li><b>Fechamento no WhatsApp:</b> o pedido vai pronto para o WhatsApp da empresa, com pagamento via Pix.</li>
+    </ol>
+    <p style="color:var(--muted)"><b>Pontes, não barreiras:</b> o Pontus não substitui o sistema de gestão, o iFood ou o WhatsApp que a empresa já usa — ele integra tudo de ponta a ponta.</p>
+  </section>
+</main>
+<footer>Pontus by 4nomic · v1 · Demonstração — todos os dados são fictícios. Pix simulado; nenhum pagamento real.</footer>
+<script src="catalogo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
