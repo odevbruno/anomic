@@ -434,6 +434,7 @@ section[data-pagina] > .page-header { margin-bottom: 4px !important; }
 .convite-heroi > p { font-size: 17px; color: var(--muted-foreground); margin: 0 0 14px; max-width: 34ch; }
 .convite-cta { height: 52px; padding: 0 28px; font-size: 16px; width: 100%; max-width: 340px; }
 .convite-cta svg { width: 18px; height: 18px; }
+.convite-cta .muse-ico { width: 24px; height: 24px; border-radius: 999px; background: #ffffff; padding: 2px; } /* ícone do Muse, vindo do próprio site deles */
 .convite-outros { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 6px; margin-top: 18px; }
 .convite-outros a { font-size: 13px; color: var(--foreground); text-decoration: none; padding: 6px 12px; border-radius: 999px; background: var(--secondary); transition: background .15s cubic-bezier(.4,0,.2,1); }
 .convite-outros a:hover { background: var(--accent); color: var(--foreground); }
