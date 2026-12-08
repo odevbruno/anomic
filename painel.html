@@ -117,7 +117,7 @@
       <section data-pagina="catalogo" class="oculto">
         <div class="page-header">
           <div><h1>Catálogo</h1><p>É só isto que o assistente de IA oferece aos seus clientes: os produtos, preços e estoques que estão aqui.</p></div>
-          <div class="acoes"><button class="btn btn-primary" id="btn-novo-produto" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar produto</button></div>
+          <div class="acoes"><a class="btn btn-tonal" id="btn-exportar" href="/api/produtos/exportar" download>Exportar</a><button class="btn btn-tonal" id="btn-importar" type="button">Importar</button><button class="btn btn-primary" id="btn-novo-produto" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar produto</button></div>
         </div>
         <div class="callout como-funciona" data-ajuda="catalogo">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
@@ -343,6 +343,21 @@
       <button class="btn btn-primary" id="btn-prod-salvar" value="salvar">Adicionar ao catálogo</button>
     </div>
   </form>
+</dialog>
+
+
+<!-- Importar catálogo -->
+<dialog class="dialogo" id="dlg-importar" aria-labelledby="dlg-importar-titulo">
+  <div class="d-corpo">
+    <h2 id="dlg-importar-titulo">Importar produtos de uma planilha</h2>
+    <p>Envie um arquivo CSV (o Excel e o Google Planilhas salvam assim). Antes de gravar, você vê o que vai mudar. Se alguma linha tiver problema, nada é importado.</p>
+    <label class="campo" style="margin-top:16px">Arquivo CSV<input id="imp-arquivo" type="file" accept=".csv,text/csv"><span class="ajuda">Títulos aceitos: codigo, nome, categoria, descricao, preco, estoque. Só nome, preço e estoque são obrigatórios. Código igual ao de um produto seu atualiza esse produto; sem código, entra como novo. <a href="/api/produtos/exportar" download>Baixar modelo com seus produtos</a></span></label>
+    <div id="imp-resultado" aria-live="polite" style="margin-top:16px"></div>
+  </div>
+  <div class="d-rodape">
+    <button class="btn btn-outline" type="button" data-fechar-dialogo>Cancelar</button>
+    <button class="btn btn-primary" type="button" id="imp-aplicar" disabled>Importar produtos</button>
+  </div>
 </dialog>
 
 <!-- Confirmação -->

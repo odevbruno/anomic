@@ -117,6 +117,21 @@ async function rotear(req, res) {
   }
 
   // ---------- Catálogo ----------
+  if (path === "/api/produtos/exportar" && m === "GET") {
+    const id = await sessaoEmpresa(req);
+    const e = await empresas.porId(id);
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Disposition", `attachment; filename="catalogo-${e.slug}.csv"`);
+    return res.end(await produtos.exportarCsv(id));
+  }
+  if (path === "/api/produtos/importar" && m === "POST") {
+    exigirJson(req);
+    const id = await sessaoEmpresa(req);
+    const b = await lerCorpo(req, 2_500_000);
+    const out = await produtos.importarCsv(id, b.csv, { aplicar: b.aplicar === true });
+    return res.status(out.ok ? 200 : 422).json(out);
+  }
   if (path === "/api/produtos") {
     exigirJson(req);
     const id = await sessaoEmpresa(req);

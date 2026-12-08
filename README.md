@@ -107,14 +107,20 @@ PONTUS_PERMITIR_REDE_LOCAL=1 npm run dev
    WhatsApp da empresa. Na aba *Pedidos* o pedido aparece como **criado**; use
    *Chamar o cliente no WhatsApp* ou *Cancelar pedido*.
 
-7. **Link para os clientes.** Em *Assistentes de IA*, o cartão *Link para seus
+7. **Exportar e importar o catálogo.** No *Catálogo*, *Exportar* baixa um CSV
+   (abre direto no Excel). *Importar* lê um CSV, mostra uma prévia do que vai
+   mudar e só grava ao confirmar. Código igual ao de um produto seu atualiza esse
+   produto; sem código, entra como novo. Se qualquer linha tiver problema (preço
+   ou estoque inválido, código repetido, produto vindo do sistema), nada é importado
+   e a tela lista as linhas. Limite: 2.000 produtos e 2 MB por arquivo.
+8. **Link para os clientes.** Em *Assistentes de IA*, o cartão *Link para seus
    clientes* traz o link `/c/<empresa>`, o QR Code (com *Baixar QR Code*) e a
    pergunta que abre no assistente, que você pode editar. Abra *Ver página do
    cliente*: cada botão (Muse, ChatGPT, Claude, Claude Code, Grok) abre o
    assistente com a pergunta escrita. **O link não instala o conector**: na
    primeira vez o cliente adiciona o endereço MCP nas configurações do assistente
    (a página mostra o endereço com *Copiar*).
-8. **Controle e registro.** Em *Assistentes de IA* desligue *Iniciar pedidos* ou
+9. **Controle e registro.** Em *Assistentes de IA* desligue *Iniciar pedidos* ou
    *Dados da loja* e veja a ferramenta sumir no assistente; desconecte um
    cliente e o acesso dele cai na hora. Em *Atividade* aparece tudo o que foi
    feito (por você, pelos assistentes, pelo sistema) e o que está previsto, com
@@ -164,6 +170,7 @@ O token vale só para a empresa autorizada.
 | `POST /api/integracao/preferencias` | escopo (categoria, descrição) e sincronização automática |
 | `GET /api/atividade?categoria=` | `{previsto, feito}` |
 | `GET /api/assistentes` · `POST /api/assistentes/permissoes` · `POST /api/assistentes/:id/desconectar` | alcance dos assistentes e conexões |
+| `GET /api/produtos/exportar` · `POST /api/produtos/importar {csv, aplicar}` | exporta e importa o catálogo em CSV (sem `aplicar`, só mostra a prévia) |
 | `GET/POST /api/convite` | link de convite, QR e pergunta inicial |
 | `GET /c/<slug>` · `GET /api/convite/<slug>/qr.svg` | página pública do convite e QR (sem login) |
 
@@ -175,7 +182,7 @@ O token vale só para a empresa autorizada.
 | `api/router.js` | Roteador único (local e Vercel) |
 | `lib/db.js`, `lib/schema.sql` | Banco (Postgres/Neon ou PGlite) e esquema |
 | `lib/auth.js` | Login e sessão da empresa |
-| `lib/empresas.js`, `lib/produtos.js` | Cadastro da empresa e catálogo |
+| `lib/empresas.js`, `lib/produtos.js`, `lib/csv.js` | Cadastro da empresa, catálogo e leitura/escrita de CSV |
 | `lib/integracao.js`, `lib/cripto.js` | Integração via API e cifra das chaves |
 | `lib/oauth.js`, `lib/mcp.js` | Servidor de autorização OAuth e servidor MCP |
 | `lib/pedidos.js` | Pedidos e mensagem do WhatsApp |

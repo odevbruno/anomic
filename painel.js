@@ -327,8 +327,8 @@ function renderProdutos() {
   $("#cat-contagem").textContent = `${ativos} ativo${ativos === 1 ? "" : "s"}`;
   const el = $("#lista-produtos");
   if (!produtosCache.length) {
-    el.innerHTML = `<div class="vazio">${ICONE.caixa}<h3>Seu catálogo está vazio</h3><p>Adicione o primeiro produto ou conecte o sistema que você já usa para trazer tudo de uma vez.</p>
-      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn btn-primary" type="button" data-acao="novo-produto">Adicionar produto</button><button class="btn btn-outline" type="button" data-secao="sistema">Conectar meu sistema</button></div></div>`;
+    el.innerHTML = `<div class="vazio">${ICONE.caixa}<h3>Seu catálogo está vazio</h3><p>Adicione o primeiro produto ou importe uma planilha CSV para trazer tudo de uma vez.</p>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn btn-primary" type="button" data-acao="novo-produto">Adicionar produto</button><button class="btn btn-outline" type="button" data-importar-vazio>Importar planilha</button></div></div>`;
     return;
   }
   if (!lista.length) {
@@ -368,7 +368,51 @@ function abrirProduto(p) {
   f.nome.focus();
 }
 $("#btn-novo-produto").addEventListener("click", () => abrirProduto(null));
-document.addEventListener("click", (e) => { if (e.target.closest('[data-acao="novo-produto"]')) abrirProduto(null); });
+// ---------- Importar catálogo (CSV) ----------
+let impTexto = "";
+function resumoImp(r) {
+  const t = [];
+  if (r.resumo.novos) t.push(`${r.resumo.novos} novo(s)`);
+  if (r.resumo.atualizados) t.push(`${r.resumo.atualizados} atualizado(s)`);
+  if (r.resumo.iguais) t.push(`${r.resumo.iguais} sem mudança`);
+  return t.join(" · ") || "nada para mudar";
+}
+$("#btn-importar").addEventListener("click", () => {
+  impTexto = "";
+  $("#imp-arquivo").value = "";
+  $("#imp-resultado").innerHTML = "";
+  $("#imp-aplicar").disabled = true;
+  $("#dlg-importar").showModal();
+});
+$("#imp-arquivo").addEventListener("change", async (e) => {
+  const f = e.target.files[0];
+  $("#imp-aplicar").disabled = true;
+  if (!f) return;
+  if (f.size > 2_000_000) { $("#imp-resultado").innerHTML = `<div class="alerta alerta-erro">O arquivo tem mais de 2 MB. Divida em partes menores.</div>`; return; }
+  impTexto = await f.text();
+  $("#imp-resultado").innerHTML = `<p class="apoio">Conferindo o arquivo…</p>`;
+  const r = await api("POST", "/api/produtos/importar", { csv: impTexto });
+  if (r.error && !r.resumo) { $("#imp-resultado").innerHTML = `<div class="alerta alerta-erro">${esc(r.error)}</div>`; return; }
+  if (!r.ok) {
+    $("#imp-resultado").innerHTML = `<div class="alerta alerta-erro"><b>${esc(r.mensagem)}</b><ul style="margin:8px 0 0;padding-left:18px">${r.erros.map((x) => `<li>Linha ${x.linha}: ${esc(x.erro)}</li>`).join("")}</ul>${r.totalErros > r.erros.length ? `<p style="margin:8px 0 0">…e mais ${r.totalErros - r.erros.length}.</p>` : ""}</div>`;
+    return;
+  }
+  const mudou = r.resumo.novos + r.resumo.atualizados;
+  $("#imp-resultado").innerHTML = `<div class="callout" style="margin:0">${ICONE.ok}<div><b>${esc(resumoImp(r))}</b><p>${mudou ? "Confira alguns exemplos abaixo e clique em Importar produtos." : "Todos os produtos do arquivo já estão assim no catálogo."}</p></div></div>
+    ${r.amostra.length ? `<div class="mudancas" style="border:1px solid var(--border);border-radius:12px;margin-top:12px;overflow:hidden">${r.amostra.map((a) => `<div class="mud"><span>${esc(a.nome)} <span class="apoio">${a.sku ? esc(a.sku) : "código novo"} · linha ${a.linha}</span></span><span class="tag ${a.acao === "novo" ? "tag-success" : "tag-warning"}">${a.acao === "novo" ? `Novo · ${esc(a.preco)} · ${a.estoque} em estoque` : `${a.antes ? esc(a.antes.preco) + " → " : ""}${esc(a.preco)} · estoque ${a.antes ? a.antes.estoque + " → " : ""}${a.estoque}`}</span></div>`).join("")}</div>` : ""}`;
+  $("#imp-aplicar").disabled = !mudou;
+});
+$("#imp-aplicar").addEventListener("click", async (e) => {
+  await ocupado(e.currentTarget, async () => {
+    const r = await api("POST", "/api/produtos/importar", { csv: impTexto, aplicar: true });
+    if (!r.ok) return toast(r.mensagem || r.error, "erro");
+    $("#dlg-importar").close();
+    toast(r.mensagem);
+    carregarProdutos();
+  });
+});
+
+document.addEventListener("click", (e) => { if (e.target.closest('[data-acao="novo-produto"]')) abrirProduto(null); if (e.target.closest("[data-importar-vazio]")) $("#btn-importar").click(); });
 
 $("#lista-produtos").addEventListener("click", async (e) => {
   const ed = e.target.closest("[data-editar]");
