@@ -1,1 +1,25 @@
-{"dependencies":{"@vercel/blob":"^1.1.1"},"description":"Pontus by 4nomic — o catálogo próprio de uma empresa dentro dos agentes de IA, com fechamento no WhatsApp com Pix. v1: servidor MCP real (Streamable HTTP) + backend em Vercel Blob. Loja demonstrativa fictícia (TecnoPonto).","engines":{"node":">=18"},"license":"MIT","name":"pontus","scripts":{"dev":"node server.js","start":"node server.js"},"type":"commonjs","version":"1.0.0"}
+{
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.2",
+    "pg": "^8.23.1"
+  },
+  "description": "Pontus by 4nomic — catálogo da empresa dentro dos agentes de IA (Muse, ChatGPT, Claude) via MCP com OAuth, com o pedido montado no WhatsApp.",
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "name": "pontus",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "check": "node scripts/check.js",
+    "test": "node --test test/*.test.js",
+    "e2e": "node scripts/e2e.js",
+    "erp-exemplo": "node scripts/erp-exemplo.js"
+  },
+  "type": "commonjs",
+  "version": "2.0.0",
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  }
+}

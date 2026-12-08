@@ -233,7 +233,7 @@ $("#btn-paguei").addEventListener("click", async () => {
     pedidoAtual.itens.forEach((p) => { const orig = produto(p.id); orig.estoque = Math.max(0, orig.estoque - p.qtd); });
     salvarLocal();
   }
-  $("#confirmacao").innerHTML = `<div class="notice" style="background:#eafaf0;border-color:#bfe8c9;color:#1d5c2e">
+  $("#confirmacao").innerHTML = `<div class="notice ok">
     <b>Pedido #${num} confirmado (demonstração)!</b><br>
     Pagamento via Pix registrado como <b>simulado</b> — nenhum valor real foi cobrado.
     ${servidor ? "O pedido foi registrado no servidor e o estoque foi baixado para todos os dispositivos." : "O pedido foi registrado neste navegador (o servidor não respondeu)."}
@@ -369,22 +369,17 @@ async function renderMCP() {
   const endpoint = location.origin + "/api/mcp";
   let status = "online — servidor MCP real (Streamable HTTP)";
   try {
-    const r = await fetch("/api/mcp");
+    const r = await fetch("/api/mcp/tecnoponto");
     if (!r.ok) status = "endpoint respondeu HTTP " + r.status;
   } catch (e) { status = "não foi possível verificar agora (a página continua funcionando com o catálogo local)"; }
   $("#mcp-detalhes").textContent = JSON.stringify({
     servidor: "pontus-mcp",
-    versao: "1.0.0",
     status,
-    endpoint,
+    endpoint: location.origin + "/api/mcp/tecnoponto",
     transporte: "Streamable HTTP (JSON-RPC 2.0, POST)",
-    ferramentas: ["catalogo.consultar", "catalogo.cotar", "loja.info"],
+    autenticacao: "OAuth 2.1 (registro dinâmico + PKCE)",
+    ferramentas: ["buscar_produtos", "consultar_produto", "iniciar_pedido", "informacoes_da_loja"],
     escopo: "somente os dados desta loja: " + LOJA.nome,
-    conectar: {
-      chatgpt: "ChatGPT → Configurações → Conectores → Modo Desenvolvedor → criar conector com o endpoint acima.",
-      claude: "Claude → Configurações → Conectores → Adicionar conector personalizado → colar o endpoint acima.",
-    },
-    aviso: "Não há app publicado no diretório do ChatGPT. A conexão é feita pelo usuário (modo Desenvolvedor / conector personalizado).",
   }, null, 2);
 }
 

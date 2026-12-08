@@ -1,93 +1,163 @@
 # pontus — by 4nomic
 
-**Pontus** é o catálogo próprio de uma empresa dentro dos agentes de IA
-(ChatGPT, Muse e Claude), com fechamento no WhatsApp com Pix.
+**Pontus** coloca o catálogo de uma empresa dentro dos assistentes de IA
+(Muse, ChatGPT e Claude) via **MCP com OAuth**. O cliente pergunta no chat,
+o assistente responde só com o catálogo daquela empresa, e o pedido chega
+**montado no WhatsApp da empresa** (itens, quantidades, preços, total e dados
+do cliente), registrado no painel com status.
 
-> **Demonstração (MVP).** A loja "TecnoPonto — Eletrônicos", os 20 produtos,
-> preços, estoques, o código Pix e os pedidos são **todos fictícios**.
-> Nenhuma loja real está conectada, nenhum cliente real e nenhum pagamento
-> real acontecem aqui.
+O dono da empresa faz tudo sozinho pelo **painel** (`/painel`):
 
-## O que o MVP faz
+1. cria a conta e cadastra os dados da empresa;
+2. monta o catálogo à mão **ou** conecta o sistema que já usa (API);
+3. copia a URL MCP e conecta no Muse / ChatGPT / Claude;
+4. acompanha os pedidos (criado / cancelado).
 
-- **Catálogo** (`Catálogo`): 20 produtos fictícios com preço e estoque, busca e
-  botão "Adicionar ao pedido".
-- **Chat do agente** (`Chat do agente`): simula o agente da TecnoPonto dentro
-  do Muse, do ChatGPT ou do Claude (dá para trocar no seletor). O agente
-  responde **só** a partir do catálogo da TecnoPonto, mostra o cartão da
-  chamada MCP (`catalogo.consultar`) e sugere produtos com preço e estoque.
-  Não há comparação com nenhuma outra loja — é uma empresa só.
-- **Pedido / checkout** (`Meu pedido`): monta o pedido, mostra o total, gera
-  o link do WhatsApp com o resumo do pedido e um código **Pix copia e cola
-  simulado** (fictício). O botão "Já paguei (simulação)" confirma o pedido
-  e baixa o estoque fictício.
-- **Gerenciador** (`Gerenciador`): painel do dono da loja. Edita os dados da
-  empresa (nome, WhatsApp, horário, entrega, pagamento, garantia, endereço,
-  sobre), adiciona/edita/remove produtos do catálogo, mostra os detalhes da
-  conexão MCP (`catalogo.consultar`, `catalogo.cotar`, `loja.info`) e gera o
-  link da loja para divulgar — um link universal e um por canal (ChatGPT,
-  Muse, Claude), cada um com botão de copiar. Tudo o que é mudado no
-  gerenciador é salvo no navegador (localStorage) e passa a valer na hora no
-  catálogo, no chat do agente (que passa a responder horário, entrega,
-  pagamento, garantia e os preços/estoques novos) e no pedido, porque todos
-  leem a mesma fonte. O botão "Restaurar dados da demonstração" volta para
-  a TecnoPonto original. O MCP e os links diretos para dentro dos agentes
-  são **demonstração/simulação**: o servidor MCP real ainda não está
-  implantado e o app ainda não foi publicado no diretório do ChatGPT — o
-  link abre a página da loja no Pontus e passará a abrir dentro do agente
-  quando a publicação sair.
+Regra de ouro: **nada é inventado.** Produto, preço e estoque só existem se a
+empresa cadastrou ou se a API dela devolveu. Dado inválido é recusado com
+mensagem legível — nunca "consertado" em silêncio.
 
-## Rodar na sua máquina (local)
+## Rodar na sua máquina
 
-Pré-requisitos: **Node.js 18 ou superior** (testado com Node 24).
+Pré-requisito: **Node.js 18+** (testado com Node 22). Não precisa instalar Postgres:
+sem `DATABASE_URL`, o Pontus usa um Postgres embutido (PGlite) gravado em `data/pglite/`.
 
 ```bash
-git clone https://github.com/odevbruno/pontus.git
-cd pontus
-npm install   # não há dependências externas; só cria o package-lock
+git clone https://github.com/odevbruno/anomic.git
+cd anomic
+npm install
 npm run dev
 ```
 
-Abra **http://localhost:5173** no navegador.
+- Painel da empresa: **http://localhost:5173/painel**
+- Página de demonstração antiga: http://localhost:5173/
+- Empresa demo já criada (só em dev): `demo@pontus.local` / `pontus-demo` (TecnoPonto, fictícia)
 
-Para parar: `Ctrl+C` no terminal.
+Para zerar o banco local: pare o servidor e apague `data/pglite/`.
 
-### Testar o fluxo completo
+## Testes
 
-1. Abra o **Catálogo** e adicione um fone ao pedido.
-2. Vá em **Chat do agente**, pergunte "Qual o melhor fone até 300 reais?"
-   e adicione um produto sugerido pelo agente.
-3. Vá em **Meu pedido**, confira o total e clique em
-   **"Fechar no WhatsApp com Pix"**.
-4. Copie o código Pix simulado e clique em **"Já paguei (simulação)"** —
-   o pedido é confirmado e o estoque fictício é baixado.
+```bash
+npm run check   # "build": checa a sintaxe de todos os .js e se o servidor carrega
+npm test        # 33 testes automáticos (onboarding, integração, MCP/OAuth, pedidos)
+npm run e2e     # roteiro ponta a ponta com a empresa de exemplo (11 passos)
+```
 
-## Deploy na Vercel
+`npm test` e `npm run e2e` sobem tudo em memória numa porta livre e não tocam no
+seu banco local. O e2e usa o **cliente MCP oficial** (`@modelcontextprotocol/sdk`),
+que faz sozinho a descoberta OAuth, o registro, o PKCE e as chamadas — o mesmo
+caminho que o Muse percorre.
 
-O projeto é estático (HTML/CSS/JS puro) e não precisa de build.
+## Roteiro de teste manual — empresa de exemplo "Casa Aurora Utilidades" (fictícia)
 
-- **Pela Vercel (importando o GitHub):** em
-  [vercel.com/new](https://vercel.com/new), importe o repositório
-  `odevbruno/pontus`, deixe o framework em "Other" e faça o deploy.
-- **Pela linha de comando:** `npx vercel` dentro da pasta do projeto
-  (a primeira vez pede login na Vercel).
+Terminal 1 — a API fictícia do sistema da empresa ("Gestor Fácil", porta 5180):
+
+```bash
+npm run erp-exemplo
+```
+
+Terminal 2 — o Pontus, liberando integração com `localhost` (só para este teste):
+
+```bash
+PONTUS_PERMITIR_REDE_LOCAL=1 npm run dev
+```
+
+1. **Cadastrar.** Abra http://localhost:5173/painel → *Criar conta*:
+   nome `Casa Aurora Utilidades`, WhatsApp `(71) 98888-2222` (use o seu para
+   receber de verdade), e-mail e senha quaisquer.
+2. **Catálogo manual.** Aba *Catálogo* → adicione `Vela aromática lavanda`,
+   preço `29,90`, estoque `8`. Tente preço `abc` e veja o erro.
+3. **Conectar o sistema.** Aba *Conectar meu sistema*:
+
+   | Campo | Valor |
+   |---|---|
+   | URL base da API | `http://localhost:5180` |
+   | Caminho da lista de produtos | `/v2/produtos` |
+   | Como enviar a chave | Header com nome próprio |
+   | Nome do header | `X-API-Key` |
+   | Chave da API | `chave-errada` (primeiro), depois `chave-exemplo-123` |
+   | Lista de produtos em | `retorno.produtos` |
+   | Parâmetro de página | `pagina` |
+   | Código / Nome / Preço / Estoque | `codigo` / `descricao` / `preco_venda` / `saldo.disponivel` |
+   | Categoria / Descrição | `grupo` / `detalhes` |
+
+   *Testar conexão* com a chave errada → erro HTTP 401 legível, nada importado.
+   Troque para a chave certa → *Testar* → *Salvar configuração* → *Sincronizar agora*.
+   O catálogo passa a ter 6 produtos (5 da API + 1 manual).
+   Para ver a recusa de dado inválido, troque o caminho para `/v2/produtos-com-erro`,
+   salve e sincronize: nada é importado e o painel lista os itens com problema.
+4. **Conectar no assistente.** Aba *Conectar no Muse / ChatGPT / Claude* → copie a URL MCP.
+   O assistente precisa alcançar o Pontus pela internet com HTTPS: use o deploy
+   (abaixo) ou um túnel (ex.: `cloudflared tunnel --url http://localhost:5173`)
+   e defina `PONTUS_URL_PUBLICA` com a URL do túnel antes de subir o servidor.
+   No Muse: peça *"Crie um Custom Connector para o servidor MCP remoto `<URL>`,
+   transporte streamable HTTP, autenticação OAuth"* → *Connect* → tela do Pontus →
+   informe nome e WhatsApp → *Autorizar*.
+5. **Buscar e pedir no chat.** Pergunte *"A Casa Aurora tem garrafa térmica? Quanto custa?"*,
+   depois *"Quero 2 garrafas e 1 jogo de panelas"*. O assistente chama
+   `iniciar_pedido` e devolve o link do WhatsApp.
+6. **Pedido no WhatsApp e no painel.** Abra o link: a mensagem chega montada no
+   WhatsApp da empresa. Na aba *Pedidos* o pedido aparece como **criado**; use
+   *Chamar o cliente no WhatsApp* ou *Cancelar pedido*.
+
+Sem túnel/deploy, os passos 4–6 são cobertos por `npm run e2e`.
+
+## Ferramentas MCP
+
+Endpoint por empresa: `POST https://<seu-domínio>/api/mcp/<slug-da-empresa>`
+(Streamable HTTP, JSON-RPC 2.0, OAuth 2.1 com registro dinâmico e PKCE S256).
+
+| Ferramenta | O que faz |
+|---|---|
+| `buscar_produtos` | busca por texto/categoria; devolve código, preço e estoque |
+| `consultar_produto` | preço e estoque atuais de um código |
+| `iniciar_pedido` | valida tudo-ou-nada, registra o pedido (status `criado`) e devolve a mensagem e o link `wa.me` |
+| `informacoes_da_loja` | horário, entrega, pagamento, garantia, endereço, categorias |
+
+Quem autoriza o OAuth é o **cliente** da loja (o catálogo é público): a tela só
+confirma o acesso e guarda, opcionalmente, nome e WhatsApp para os pedidos.
+O token vale só para a empresa autorizada.
+
+## Deploy (Vercel + Neon)
+
+1. Crie um banco Postgres (ex.: Neon) e copie a connection string.
+2. Na Vercel, importe o repositório (framework "Other") e configure:
+   `DATABASE_URL`, `PONTUS_SEGREDO` (obrigatório), `PONTUS_URL_PUBLICA`, `CRON_SECRET`.
+   Veja `.env.example`.
+3. Deploy. As tabelas são criadas sozinhas na primeira requisição.
+   A sincronização com a API roda todo dia às 9h UTC (Vercel Cron) e a qualquer
+   momento pelo botão *Sincronizar agora*.
 
 ## Estrutura
 
 | Arquivo | O quê |
 |---|---|
-| `index.html` | Página do MVP (catálogo, chat, pedido, gerenciador) |
-| `styles.css` | Visual Pontus (gradiente coral → rosa → roxo → azul) |
-| `app.js` | Lógica do chat, do pedido, do Pix simulado e do gerenciador |
-| `catalogo.js` | Catálogo fictício (20 produtos) e dados da loja |
-| `server.js` | Servidor estático local (porta 5173) |
-| `vercel.json` | Configuração de deploy estático na Vercel |
+| `painel.html`, `painel.js` | Painel da empresa (conta, catálogo, pedidos, integração, conexão MCP) |
+| `api/router.js` | Roteador único (local e Vercel) |
+| `lib/db.js`, `lib/schema.sql` | Banco (Postgres/Neon ou PGlite) e esquema |
+| `lib/auth.js` | Login e sessão da empresa |
+| `lib/empresas.js`, `lib/produtos.js` | Cadastro da empresa e catálogo |
+| `lib/integracao.js`, `lib/cripto.js` | Integração via API e cifra das chaves |
+| `lib/oauth.js`, `lib/mcp.js` | Servidor de autorização OAuth e servidor MCP |
+| `lib/pedidos.js` | Pedidos e mensagem do WhatsApp |
+| `lib/validar.js` | Validação de preço, estoque, telefone |
+| `scripts/erp-exemplo.js` | API fictícia "Gestor Fácil" para testar a integração |
+| `scripts/e2e.js` | Roteiro ponta a ponta automatizado |
+| `test/` | Testes automáticos (`node:test`) |
+| `index.html`, `app.js`, `catalogo.js` | Demonstração antiga (TecnoPonto), mantida |
+
+## Limitações conhecidas (desta etapa)
+
+- O pedido chega ao WhatsApp da empresa quando o cliente abre o link `wa.me` e
+  envia; ele fica registrado no painel na hora, mesmo que o cliente não envie.
+  Envio automático exige a WhatsApp Cloud API (conta business + template aprovado).
+- Sem pagamento (Pix fica para a próxima etapa). O estoque não é baixado no
+  pedido: a venda se confirma no WhatsApp e o estoque vem do cadastro/da API.
+- A integração lê APIs REST que devolvem JSON com chave fixa (Bearer, header ou
+  parâmetro). APIs com OAuth próprio do fornecedor ou XML ainda não são suportadas.
+- Sem limite de tentativas de login nem recuperação de senha.
 
 ## Pontus × 4nomic
 
-**4nomic** é a empresa. **Pontus** é o produto dentro dela — como o
-Claude Code é um produto da Anthropic. O nome vem do latim *pons*
-(ponte) / grego *Pontus* (travessia): a ponte entre a empresa e o
-cliente, entre o sistema dela e o agente. A logo é o oposto do Claude:
-em vez de sair do centro para o caos, os traços convergem do caos para
-um único ponto central — organização e centralização.
+**4nomic** é a empresa. **Pontus** é o produto — do latim *pons* (ponte): a
+ponte entre a empresa e o cliente, entre o sistema dela e o assistente.

@@ -1,1 +1,37 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","cleanUrls":true}
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/api/router",
+      "destination": "/api/router"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "/api/router?__p=/api/:path*"
+    },
+    {
+      "source": "/oauth/:path*",
+      "destination": "/api/router?__p=/oauth/:path*"
+    },
+    {
+      "source": "/.well-known/:path*",
+      "destination": "/api/router?__p=/.well-known/:path*"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/sincronizar",
+      "schedule": "0 9 * * *"
+    }
+  ],
+  "functions": {
+    "api/router.js": {
+      "includeFiles": "{lib/schema.sql,data/default-state.json}",
+      "maxDuration": 60
+    }
+  },
+  "regions": [
+    "gru1"
+  ]
+}
