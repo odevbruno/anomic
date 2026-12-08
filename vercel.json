@@ -17,6 +17,10 @@
     {
       "source": "/.well-known/:path*",
       "destination": "/api/router?__p=/.well-known/:path*"
+    },
+    {
+      "source": "/c/:slug",
+      "destination": "/api/router?__p=/c/:slug"
     }
   ],
   "crons": [

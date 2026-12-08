@@ -92,8 +92,9 @@ test("buscar_produtos só devolve o catálogo da empresa; sem estoque fica de fo
   assert.match(r.result.content[0].text, /Não ofereça produtos que não estejam aqui/);
   r = await rpc("tools/call", { name: "buscar_produtos", arguments: {} });
   assert.deepEqual(r.result.structuredContent.produtos.map((p) => p.codigo).sort(), ["AUR-001", "AUR-002"]);
+  // por padrão a empresa não mostra produtos sem estoque, mesmo se o assistente pedir
   r = await rpc("tools/call", { name: "buscar_produtos", arguments: { busca: "luminaria", incluir_sem_estoque: true } });
-  assert.equal(r.result.structuredContent.produtos[0].disponivel, false);
+  assert.equal(r.result.structuredContent.encontrados, 0);
 });
 
 test("consultar_produto reflete na hora a mudança feita no painel; código inexistente é erro", async () => {
@@ -197,4 +198,60 @@ test("cliente MCP oficial (SDK) descobre o OAuth sozinho, conecta e chama as fer
   } finally {
     await sdk.fechar();
   }
+});
+
+// ---------- Alcance dos assistentes e conexões ----------
+test("conexões aparecem no painel com quem conectou; desconectar corta o acesso na hora", async () => {
+  const r = await painel.get("/api/assistentes");
+  assert.equal(r.status, 200);
+  assert.ok(r.json.conexoes.length >= 2);
+  const maria = r.json.conexoes.find((c) => c.clienteNome === "Maria Souza");
+  assert.equal(maria.assistente, "Muse (teste)");
+  const novo = await conectarOAuth(mcpUrl, { nome: "Carla Dias", telefone: "71 95555-1111" });
+  const rpcCarla = mcpRpc(mcpUrl, novo.access_token);
+  assert.equal((await rpcCarla("ping")).status, 200);
+  const carla = (await painel.get("/api/assistentes")).json.conexoes.find((c) => c.clienteNome === "Carla Dias");
+  assert.equal((await painel.post(`/api/assistentes/${carla.id}/desconectar`)).status, 200);
+  assert.equal((await rpcCarla("ping")).status, 401);
+  const ref = await fetch(novo.as.token_endpoint, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: novo.refresh_token, client_id: novo.client_id }).toString() });
+  assert.equal(ref.status, 400);
+  const ativ = (await painel.get("/api/atividade?categoria=conexoes")).json.feito.map((a) => a.acao);
+  assert.ok(ativ.some((a) => a.startsWith("desconectou o Muse (teste) de Carla Dias")), ativ.join(" | "));
+  assert.ok(ativ.some((a) => a.includes("foi conectado por Carla Dias")));
+});
+
+test("permissões: sem pedidos pelo chat a ferramenta some; sem estoque e dados da loja respeitados", async () => {
+  await painel.post("/api/assistentes/permissoes", { permitePedidos: false, mostrarDadosLoja: false });
+  let lista = (await rpc("tools/list", {})).result.tools.map((t) => t.name);
+  assert.deepEqual(lista, ["buscar_produtos", "consultar_produto"]);
+  let r = await rpc("tools/call", { name: "iniciar_pedido", arguments: { itens: [{ codigo: "AUR-002", quantidade: 1 }] } });
+  assert.equal(r.result.isError, true);
+  assert.match(r.result.content[0].text, /não recebe pedidos pelo chat/);
+  r = await rpc("tools/call", { name: "consultar_produto", arguments: { codigo: "AUR-005" } });
+  assert.match(r.result.content[0].text, /não está disponível/);
+  r = await rpc("tools/call", { name: "buscar_produtos", arguments: { busca: "luminaria", incluir_sem_estoque: true } });
+  assert.equal(r.result.structuredContent.encontrados, 0);
+  await painel.post("/api/assistentes/permissoes", { permitePedidos: true, mostrarDadosLoja: true, mostrarSemEstoque: true });
+  lista = (await rpc("tools/list", {})).result.tools.map((t) => t.name);
+  assert.equal(lista.length, 4);
+  r = await rpc("tools/call", { name: "buscar_produtos", arguments: { busca: "luminaria", incluir_sem_estoque: true } });
+  assert.equal(r.result.structuredContent.encontrados, 1);
+  const ativ = (await painel.get("/api/atividade")).json.feito.map((a) => a.acao);
+  assert.ok(ativ.includes("bloqueou os assistentes de iniciar pedidos pelo chat"));
+  assert.ok(ativ.includes("permitiu os assistentes de mostrar produtos sem estoque"));
+});
+
+test("atividade registra pedidos do assistente e cancelamentos; filtro por categoria", async () => {
+  const r = (await painel.get("/api/atividade?categoria=pedidos")).json.feito;
+  assert.ok(r.length >= 3);
+  assert.ok(r.every((a) => a.categoria === "pedidos"));
+  assert.ok(r.some((a) => a.atorTipo === "assistente" && /criou o pedido 100\d para/.test(a.acao)));
+  assert.ok(r.some((a) => a.atorTipo === "voce" && a.acao === "cancelou o pedido 1002"));
+});
+
+test("entrada em um passo: verificar diz se o e-mail tem conta", async () => {
+  const anon = cliente(s.base);
+  assert.deepEqual((await anon.post("/api/conta/verificar", { email: "aurora@exemplo.com" })).json, { existe: true });
+  assert.deepEqual((await anon.post("/api/conta/verificar", { email: "nova@exemplo.com" })).json, { existe: false });
+  assert.equal((await anon.post("/api/conta/verificar", { email: "invalido" })).status, 400);
 });

@@ -19,6 +19,7 @@
   <button class="btn btn-ghost btn-icon" data-tema-alternar type="button" aria-label="Alternar tema">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
   </button>
+  <a class="btn btn-tonal" href="/" id="btn-voltar-site">Voltar ao site</a>
   <div class="menu oculto" id="menu-usuario">
     <button class="btn btn-ghost btn-icon" id="btn-menu" type="button" aria-haspopup="menu" aria-expanded="false">
       <span class="avatar tag-info" id="menu-iniciais" aria-hidden="true"></span><span class="sr-only">Menu da conta</span>
@@ -37,40 +38,64 @@
 
 <div class="carregando" id="carregando" role="status"><span class="giro" aria-hidden="true"></span><span>Carregando o painel…</span></div>
 
-<!-- ================= Entrada ================= -->
-<main id="entrada" class="conteudo oculto" style="margin:0 auto;max-width:980px">
-  <div class="page-header entrar" style="margin-top:24px">
-    <div>
-      <h1>Seu catálogo dentro do Muse, do ChatGPT e do Claude</h1>
-      <p>Cadastre a empresa, monte o catálogo à mão ou conectando o seu sistema, e receba no WhatsApp os pedidos que os clientes fazem no chat.</p>
+<!-- ================= Entrada em um passo ================= -->
+<main id="entrada" class="entrada-wrap oculto">
+  <form class="passo-caixa entrar" id="form-entrada" novalidate>
+    <div data-passo="email">
+      <div class="passo-caixa">
+        <h1>Entrar ou criar conta</h1>
+        <p style="margin:0;color:var(--muted-foreground);font-size:16px">Use o e-mail da empresa. Um campo de cada vez.</p>
+        <label class="campo">E-mail<input name="email" type="email" autocomplete="email" placeholder="contato@suaempresa.com.br"></label>
+        <button class="btn btn-primary btn-lg" type="submit" data-continuar disabled style="width:100%">Continuar</button>
+        <p class="apoio" style="margin:0">Se o e-mail já tem conta, você entra. Se não, cria a conta da empresa em três passos.</p>
+      </div>
     </div>
-  </div>
-  <div class="form-grid entrar" style="align-items:start">
-    <form id="form-cadastro" class="card" novalidate>
-      <div class="card-header"><h2>Criar conta da empresa</h2></div>
-      <div class="card-body">
-        <div class="form-grid">
-          <label class="campo inteiro">Nome da empresa<input name="nome" required maxlength="120" autocomplete="organization"></label>
-          <label class="campo inteiro">WhatsApp que recebe os pedidos<input name="whatsapp" required placeholder="(71) 98888-7777" inputmode="tel" autocomplete="tel"><span class="ajuda">Com DDD. É para esse número que os pedidos chegam montados.</span></label>
-          <label class="campo inteiro">E-mail<input name="email" type="email" required autocomplete="email"></label>
-          <label class="campo inteiro">Senha<input name="senha" type="password" minlength="8" required autocomplete="new-password"><span class="ajuda">Pelo menos 8 caracteres.</span></label>
-        </div>
-        <div class="alerta alerta-erro oculto" data-erro role="alert"></div>
-        <div class="rodape-form"><button class="btn btn-primary">Criar conta</button></div>
+    <div data-passo="conhecida" class="oculto">
+      <div class="passo-caixa">
+        <h1>Bem-vindo de volta</h1>
+        <p style="margin:0;color:var(--muted-foreground);font-size:16px">Esta conta já entrou neste navegador.</p>
+        <div class="card conta-conhecida"><span class="avatar tag-info" id="conhecida-iniciais" style="width:40px;height:40px"></span><span><b style="font-weight:500;color:var(--foreground)" id="conhecida-nome"></b><br><span class="apoio" id="conhecida-email"></span></span></div>
+        <button class="btn btn-primary btn-lg" type="button" id="btn-continuar-como" style="width:100%"></button>
+        <button class="btn btn-tonal btn-lg" type="button" data-outra-conta style="width:100%">Usar outra conta</button>
       </div>
-    </form>
-    <form id="form-entrar" class="card" novalidate>
-      <div class="card-header"><h2>Já tenho conta</h2></div>
-      <div class="card-body">
-        <div class="form-grid">
-          <label class="campo inteiro">E-mail<input name="email" type="email" required autocomplete="email"></label>
-          <label class="campo inteiro">Senha<input name="senha" type="password" required autocomplete="current-password"></label>
-        </div>
-        <div class="alerta alerta-erro oculto" data-erro role="alert"></div>
-        <div class="rodape-form"><button class="btn btn-outline">Entrar</button></div>
+    </div>
+    <div data-passo="senha" class="oculto">
+      <div class="passo-caixa">
+        <h1>Digite sua senha</h1>
+        <div class="card conta-conhecida" style="padding:10px 12px"><span class="avatar tag-info" id="senha-iniciais"></span><span style="flex:1;color:var(--foreground);overflow-wrap:anywhere" id="senha-email"></span><button class="btn btn-ghost btn-sm" type="button" data-outra-conta>Trocar</button></div>
+        <label class="campo">Senha<input name="senha" type="password" autocomplete="current-password"></label>
+        <button class="btn btn-primary btn-lg" type="submit" data-continuar disabled style="width:100%">Entrar</button>
       </div>
-    </form>
-  </div>
+    </div>
+    <div data-passo="nome" class="oculto">
+      <div class="passo-caixa">
+        <div style="display:flex;flex-direction:column;gap:8px"><span class="apoio">Passo 1 de 3 · criar conta da empresa</span><div class="meter" role="progressbar" aria-label="Progresso do cadastro" aria-valuemin="0" aria-valuemax="100" aria-valuenow="33"><i style="width:34%"></i></div></div>
+        <h1>Qual o nome da empresa?</h1>
+        <label class="campo">Nome da empresa<input name="nome" autocomplete="organization" maxlength="120" placeholder="Casa Aurora Utilidades"></label>
+        <button class="btn btn-primary btn-lg" type="submit" data-continuar disabled style="width:100%">Continuar</button>
+        <button class="btn btn-ghost" type="button" data-voltar>Voltar</button>
+      </div>
+    </div>
+    <div data-passo="zap" class="oculto">
+      <div class="passo-caixa">
+        <div style="display:flex;flex-direction:column;gap:8px"><span class="apoio">Passo 2 de 3 · criar conta da empresa</span><div class="meter" role="progressbar" aria-label="Progresso do cadastro" aria-valuemin="0" aria-valuemax="100" aria-valuenow="66"><i style="width:67%"></i></div></div>
+        <h1>Qual WhatsApp recebe os pedidos?</h1>
+        <label class="campo">WhatsApp com DDD<input name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="(71) 98888-2222"><span class="ajuda">É para esse número que os pedidos chegam montados.</span></label>
+        <button class="btn btn-primary btn-lg" type="submit" data-continuar disabled style="width:100%">Continuar</button>
+        <button class="btn btn-ghost" type="button" data-voltar>Voltar</button>
+      </div>
+    </div>
+    <div data-passo="nova" class="oculto">
+      <div class="passo-caixa">
+        <div style="display:flex;flex-direction:column;gap:8px"><span class="apoio">Passo 3 de 3 · criar conta da empresa</span><div class="meter" role="progressbar" aria-label="Progresso do cadastro" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i style="width:100%"></i></div></div>
+        <h1>Crie uma senha</h1>
+        <label class="campo">Senha<input name="novaSenha" type="password" autocomplete="new-password"><span class="ajuda">Pelo menos 8 caracteres.</span></label>
+        <button class="btn btn-primary btn-lg" type="submit" data-continuar disabled style="width:100%">Criar conta da empresa</button>
+        <button class="btn btn-ghost" type="button" data-voltar>Voltar</button>
+      </div>
+    </div>
+    <div class="alerta alerta-erro oculto" data-erro role="alert"></div>
+  </form>
 </main>
 
 <!-- ================= App ================= -->
@@ -78,11 +103,12 @@
   <nav class="tabs-mobile" aria-label="Seções"></nav>
   <div class="layout">
     <nav class="sidebar" aria-label="Seções" id="nav-principal">
-      <button class="nav-item" data-secao="catalogo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Catálogo</button>
-      <button class="nav-item" data-secao="pedidos" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2Z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>Pedidos<span class="contador tag tag-info oculto" data-contador-pedidos></span></button>
-      <button class="nav-item" data-secao="integracao" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0ZM12 18v4"/></svg><span class="rotulo-longo">Conectar meu sistema</span><span class="rotulo-curto">Sistema</span></button>
+      <button class="nav-item" data-secao="catalogo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg><span class="rotulo-longo">Catálogo</span><span class="rotulo-curto">Catálogo</span></button>
+      <button class="nav-item" data-secao="pedidos" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2Z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg><span class="rotulo-longo">Pedidos</span><span class="rotulo-curto">Pedidos</span><span class="contador tag tag-warning oculto" data-contador-pedidos></span></button>
+      <button class="nav-item" data-secao="atividade" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="rotulo-longo">Atividade</span><span class="rotulo-curto">Atividade</span></button>
+      <button class="nav-item" data-secao="sistema" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0ZM12 18v4"/></svg><span class="rotulo-longo">Meu sistema</span><span class="rotulo-curto">Sistema</span><span class="contador tag tag-warning oculto" data-contador-sistema>1</span></button>
+      <button class="nav-item" data-secao="assistentes" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg><span class="rotulo-longo">Assistentes de IA</span><span class="rotulo-curto">Assistentes</span></button>
       <button class="nav-item" data-secao="empresa" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg><span class="rotulo-longo">Dados da empresa</span><span class="rotulo-curto">Empresa</span></button>
-      <button class="nav-item" data-secao="conectar" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg><span class="rotulo-longo">Conectar no assistente</span><span class="rotulo-curto">Assistente</span></button>
     </nav>
 
     <main class="conteudo" id="conteudo">
@@ -96,56 +122,87 @@
         <div class="callout como-funciona" data-ajuda="catalogo">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
           <div><b>Como funciona</b>
-            <ol><li><span class="n">1</span>Cadastre produtos aqui ou traga do seu sistema em “Conectar meu sistema”.</li><li><span class="n">2</span>Mudou preço ou estoque? Vale na hora para o assistente.</li><li><span class="n">3</span>Produto sem estoque não é oferecido; produto removido some do chat.</li></ol></div>
+            <ol><li><span class="n">1</span>Cadastre produtos aqui ou traga do seu sistema em Meu sistema.</li><li><span class="n">2</span>Mudou preço ou estoque? Vale na hora para o assistente.</li><li><span class="n">3</span>Produto sem estoque não é oferecido no chat.</li></ol></div>
           <button class="btn btn-ghost btn-icon btn-sm fechar" data-fechar-ajuda type="button" aria-label="Fechar ajuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>
-        <div class="stat-grid tres" id="stats-catalogo"></div>
+        <div id="aviso-pendente-catalogo"></div>
+        <div class="stat-grid quatro" id="stats-catalogo"></div>
         <div class="card">
           <div class="card-header">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/></svg>
             <h2>Produtos</h2><span class="contador" id="cat-contagem"></span>
-            <div class="acoes"><label class="sr-only" for="busca-produto">Buscar produto</label><input class="input" id="busca-produto" type="search" placeholder="Buscar por nome ou código" style="height:32px;width:220px;max-width:46vw"></div>
+            <div class="acoes"><label class="sr-only" for="busca-produto">Buscar produto</label><input class="input" id="busca-produto" type="search" placeholder="Buscar por nome ou código" style="height:32px;width:240px;max-width:46vw"></div>
           </div>
-          <div class="card-body" style="padding:8px 0 4px" id="lista-produtos"></div>
+          <div style="padding:12px 20px 0"><div class="filtros" id="filtros-produtos" role="group" aria-label="Filtrar produtos">
+            <button class="btn btn-tonal btn-sm" type="button" data-filtro="todos" aria-pressed="true">Todos</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-filtro="chat" aria-pressed="false">No chat</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-filtro="sem" aria-pressed="false">Sem estoque</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-filtro="mao" aria-pressed="false">À mão</button>
+          </div></div>
+          <div style="padding:8px 0 4px" id="lista-produtos"></div>
         </div>
       </section>
 
       <!-- Pedidos -->
       <section data-pagina="pedidos" class="oculto">
         <div class="page-header">
-          <div><h1>Pedidos</h1><p>Pedidos que os clientes fizeram no assistente de IA. Atualiza sozinho a cada 20 segundos.</p></div>
+          <div><h1>Pedidos</h1><p>Pedidos que os clientes fizeram no assistente de IA. A lista se atualiza sozinha a cada 20 segundos.</p></div>
           <div class="acoes"><button class="btn btn-outline" id="btn-atualizar-pedidos" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg>Atualizar agora</button></div>
         </div>
         <div class="callout como-funciona" data-ajuda="pedidos">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
           <div><b>Como funciona</b>
-            <ol><li><span class="n">1</span>O cliente escolhe os produtos no chat e o assistente monta o pedido.</li><li><span class="n">2</span>O pedido aparece aqui na hora, e o cliente recebe um link que abre a mensagem pronta no seu WhatsApp.</li><li><span class="n">3</span>Combine pagamento e entrega no WhatsApp. Se não fechar, cancele o pedido aqui.</li></ol></div>
+            <ol><li><span class="n">1</span>O cliente escolhe os produtos no chat e o assistente monta o pedido.</li><li><span class="n">2</span>O pedido aparece aqui na hora, e o cliente recebe um link com a mensagem pronta para o seu WhatsApp.</li><li><span class="n">3</span>Combine pagamento e entrega no WhatsApp. Se não fechar, cancele aqui.</li></ol></div>
           <button class="btn btn-ghost btn-icon btn-sm fechar" data-fechar-ajuda type="button" aria-label="Fechar ajuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>
-        <div class="stat-grid tres" id="stats-pedidos"></div>
+        <div class="stat-grid quatro" id="stats-pedidos"></div>
         <div id="lista-pedidos"></div>
       </section>
 
-      <!-- Integração -->
-      <section data-pagina="integracao" class="oculto">
+      <!-- Atividade -->
+      <section data-pagina="atividade" class="oculto">
         <div class="page-header">
-          <div><h1>Conectar meu sistema</h1><p>Traga produtos, preços e estoque do sistema que você já usa (ERP, PDV ou loja virtual). Os produtos cadastrados à mão continuam como estão.</p></div>
-          <div class="acoes"><button class="btn btn-primary oculto" id="btn-integ-sync" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg>Sincronizar agora</button></div>
+          <div><h1>Atividade</h1><p>Tudo o que foi feito na sua conta, por você, pelos assistentes e pelo seu sistema, e o que está previsto para acontecer.</p></div>
+          <div class="acoes"><button class="btn btn-outline" id="btn-baixar-registro" type="button">Baixar registro</button></div>
+        </div>
+        <div class="card"><div class="card-header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><h2>Previsto</h2><span class="contador" id="previsto-contagem"></span></div><div class="card-body" style="padding:8px 0 4px" id="lista-previsto"></div></div>
+        <div class="card">
+          <div class="card-header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><h2>Feito</h2>
+            <div class="acoes"><div class="filtros" id="filtros-atividade" role="group" aria-label="Filtrar atividade">
+              <button class="btn btn-tonal btn-sm" type="button" data-filtro="" aria-pressed="true">Tudo</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-filtro="pedidos" aria-pressed="false">Pedidos</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-filtro="catalogo" aria-pressed="false">Catálogo</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-filtro="conexoes" aria-pressed="false">Conexões</button>
+            </div></div>
+          </div>
+          <div class="card-body" style="padding:8px 0 4px" id="lista-feito"></div>
+        </div>
+      </section>
+
+      <!-- Meu sistema -->
+      <section data-pagina="sistema" class="oculto">
+        <div class="page-header">
+          <div><h1>Meu sistema</h1><p>O Pontus lê produtos, preços e estoque do sistema que você já usa. Quando algo importante muda, você aprova antes.</p></div>
+          <div class="acoes" style="flex-direction:column;align-items:flex-end;gap:6px" id="acoes-sistema">
+            <button class="btn btn-outline oculto" id="btn-integ-sync" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg>Sincronizar agora</button>
+            <span class="apoio oculto" id="apoio-sync">Mostra a prévia antes de mudar o catálogo</span>
+          </div>
         </div>
         <div class="callout como-funciona" data-ajuda="integracao">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
           <div><b>Como funciona</b>
-            <ol><li><span class="n">1</span>Copie da documentação do seu sistema o endereço da API e a chave.</li><li><span class="n">2</span>Diga qual campo da API é o código, o nome, o preço e o estoque, e clique em “Testar conexão”.</li><li><span class="n">3</span>Salve e sincronize. Se algum item vier errado, nada é importado e você vê o motivo.</li></ol></div>
+            <ol><li><span class="n">1</span>Copie da documentação do seu sistema o endereço da API e a chave.</li><li><span class="n">2</span>Diga qual campo é o código, o nome, o preço e o estoque, e teste.</li><li><span class="n">3</span>Sincronize: você vê a prévia e aprova antes de mudar o catálogo.</li></ol></div>
           <button class="btn btn-ghost btn-icon btn-sm fechar" data-fechar-ajuda type="button" aria-label="Fechar ajuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>
-        <div class="card" id="integ-status-card">
-          <div class="card-header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg><h2>Situação</h2></div>
-          <div class="card-body" id="integ-status"></div>
-        </div>
-        <form id="form-integ" class="card" novalidate>
-          <div class="card-header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0ZM12 18v4"/></svg><h2>Endereço e chave da API</h2></div>
+        <div id="sistema-ao-vivo"></div>
+        <div id="sistema-aprovacao"></div>
+        <div id="sistema-resultado"></div>
+        <div class="grade-duas" id="sistema-paineis"></div>
+        <form id="form-integ" class="card oculto" novalidate>
+          <div class="card-header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><h2 id="titulo-form-integ">Conectar o seu sistema</h2></div>
           <div class="card-body">
             <div class="form-grid">
+              <label class="campo">Nome do sistema<input name="nomeSistema" maxlength="60" placeholder="Gestor Fácil"><span class="ajuda">Só para você reconhecer no painel e na atividade.</span></label>
               <label class="campo">URL base da API<input name="baseUrl" required placeholder="https://api.seusistema.com.br" inputmode="url"></label>
               <label class="campo">Caminho da lista de produtos<input name="caminho" placeholder="/v1/produtos"></label>
               <label class="campo">Como a chave é enviada
@@ -169,12 +226,62 @@
             </div>
             <div class="rodape-form">
               <button type="button" class="btn btn-outline" id="btn-integ-testar">Testar conexão</button>
-              <button class="btn btn-secondary" id="btn-integ-salvar">Salvar configuração</button>
+              <button class="btn btn-primary" id="btn-integ-salvar">Salvar conexão</button>
+              <button type="button" class="btn btn-ghost oculto" id="btn-integ-cancelar">Cancelar</button>
               <span class="apoio">Testar não grava nada no seu catálogo.</span>
             </div>
             <div id="integ-resultado" aria-live="polite"></div>
           </div>
         </form>
+      </section>
+
+      <!-- Assistentes -->
+      <section data-pagina="assistentes" class="oculto">
+        <div class="page-header">
+          <div><h1>Assistentes de IA</h1><p>Mande o link para os seus clientes comprarem pelo Muse, ChatGPT, Claude ou Grok. Aqui você também decide o que os assistentes podem ver e fazer.</p></div>
+        </div>
+        <div class="card" id="card-convite">
+          <div class="card-header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg><h2>Link para seus clientes</h2></div>
+          <div class="card-body qr-painel">
+            <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+              <div class="linkbox"><code id="convite-link"></code><button class="btn btn-primary btn-sm" id="btn-copiar-convite" type="button">Copiar link</button></div>
+              <p class="apoio" style="margin:-4px 0 0">O cliente abre o link, escolhe o assistente e ele já abre com a pergunta escrita. Mande no WhatsApp, no Instagram ou imprima o QR Code no balcão.</p>
+              <form id="form-convite" class="campo" style="gap:8px">
+                <label for="convite-pergunta">Pergunta que abre no assistente <span class="ajuda">Ensina o cliente o que dá para fazer. Deixe vazio para usar a padrão.</span></label>
+                <textarea id="convite-pergunta" name="pergunta" maxlength="600"></textarea>
+                <div class="rodape-form" style="margin:0"><button class="btn btn-secondary btn-sm" type="submit">Salvar pergunta</button><a class="btn btn-ghost btn-sm" id="convite-abrir" target="_blank" rel="noopener">Ver página do cliente</a><span class="apoio" id="convite-situacao"></span></div>
+                <div class="alerta alerta-erro oculto" data-erro></div>
+              </form>
+            </div>
+            <div class="acoes-qr"><div class="qr"><img id="convite-qr" alt="QR Code do link de convite"></div><a class="btn btn-ghost btn-sm" id="convite-baixar-qr" download>Baixar QR Code</a></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><h2>Endereço do seu catálogo (conector MCP)</h2></div>
+          <div class="card-body">
+            <div class="linkbox"><code id="mcp-url"></code><button class="btn btn-secondary btn-sm" id="btn-copiar-mcp" type="button">Copiar endereço</button></div>
+            <p class="apoio" style="margin:10px 0 0">Na primeira vez, o assistente abre uma tela do Pontus para o cliente autorizar. A conexão vale só para a <span class="nome-inline"></span>.</p>
+          </div>
+        </div>
+        <div class="grade-duas">
+          <div class="card"><div class="card-header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><h2>O que os assistentes podem ver</h2></div><div class="card-body" id="perm-ver"></div></div>
+          <div class="card"><div class="card-header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11V6a2 2 0 0 1 4 0v5M11 10V4a2 2 0 0 1 4 0v6M15 10V6a2 2 0 0 1 4 0v8a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3.5L3 14a2 2 0 0 1 3.4-2L7 13"/></svg><h2>O que os assistentes podem fazer</h2></div><div class="card-body" id="perm-fazer"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg><h2>Assistentes conectados</h2><span class="contador" id="conexoes-contagem"></span></div>
+          <div class="card-body" style="padding:8px 0 4px" id="lista-conexoes"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>Como conectar no Muse</h2></div>
+          <div class="card-body">
+            <ol class="passos">
+              <li>Numa conversa nova, peça para criar um Custom Connector com o endereço acima, transporte streamable HTTP e autenticação OAuth.</li>
+              <li>Clique em Connect, informe nome e WhatsApp na tela do Pontus e autorize.</li>
+              <li>Pergunte: “O que a <span class="nome-inline"></span> tem para cozinha?”</li>
+            </ol>
+            <p class="apoio" style="margin:10px 0 0">No ChatGPT e no Claude o caminho é parecido: conector personalizado com o mesmo endereço. Isso depende do plano e da conta em cada assistente.</p>
+          </div>
+        </div>
       </section>
 
       <!-- Empresa -->
@@ -196,43 +303,9 @@
               <label class="campo inteiro">Sobre a empresa<textarea name="sobre" rows="2"></textarea></label>
             </div>
             <div class="alerta alerta-erro oculto" data-erro role="alert"></div>
-            <div class="rodape-form"><button class="btn btn-primary">Salvar dados da empresa</button></div>
+            <div class="rodape-form"><button class="btn btn-primary">Salvar dados da empresa</button><span class="apoio">Os assistentes passam a usar os dados novos na hora.</span></div>
           </div>
         </form>
-      </section>
-
-      <!-- Conectar -->
-      <section data-pagina="conectar" class="oculto">
-        <div class="page-header">
-          <div><h1>Conectar no assistente</h1><p>Este é o endereço do seu catálogo para assistentes de IA (MCP). Quem conectar consegue buscar produtos, ver preço e estoque e fazer pedidos, sempre só da sua empresa.</p></div>
-        </div>
-        <div class="card">
-          <div class="card-header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><h2>Endereço do seu catálogo</h2></div>
-          <div class="card-body">
-            <div class="linkbox"><code id="mcp-url"></code><button class="btn btn-primary btn-sm" id="btn-copiar-mcp" type="button">Copiar endereço</button></div>
-            <p class="apoio" style="margin:10px 0 0">Divulgue para seus clientes junto com o nome da empresa. Na primeira vez, o assistente abre uma tela do Pontus para a pessoa autorizar a conexão.</p>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-header"><h2>No Muse</h2></div>
-          <div class="card-body">
-            <ol class="passos">
-              <li>Abra uma conversa nova no Muse e peça: <i>“Crie um Custom Connector para o servidor MCP remoto <span class="mcp-url-inline"></span>, transporte streamable HTTP, autenticação OAuth.”</i></li>
-              <li>Clique em <b>Connect</b> no cartão do conector. Na tela do Pontus, informe nome e WhatsApp e clique em <b>Autorizar</b>.</li>
-              <li>Pergunte, por exemplo: <i>“O que a <span class="nome-inline"></span> tem para cozinha?”</i></li>
-            </ol>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-header"><h2>No ChatGPT e no Claude</h2></div>
-          <div class="card-body">
-            <ol class="passos">
-              <li><b>ChatGPT:</b> nas configurações, ative o modo desenvolvedor de aplicativos e crie um conector com o endereço acima e autenticação OAuth.</li>
-              <li><b>Claude:</b> em Configurações → Conectores → Adicionar conector personalizado, cole o endereço acima.</li>
-            </ol>
-            <p class="apoio" style="margin:10px 0 0">Conectores personalizados dependem do plano e da conta em cada assistente.</p>
-          </div>
-        </div>
       </section>
     </main>
   </div>
@@ -255,7 +328,7 @@
       <div class="alerta alerta-erro oculto" data-erro role="alert"></div>
     </div>
     <div class="d-rodape">
-      <button class="btn btn-outline" value="cancelar" formnovalidate type="button" data-fechar-dialogo>Cancelar</button>
+      <button class="btn btn-outline" type="button" data-fechar-dialogo>Cancelar</button>
       <button class="btn btn-primary" id="btn-prod-salvar" value="salvar">Adicionar ao catálogo</button>
     </div>
   </form>

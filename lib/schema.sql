@@ -115,3 +115,60 @@ CREATE TABLE IF NOT EXISTS oauth_tokens (
 
 CREATE INDEX IF NOT EXISTS produtos_empresa_idx ON produtos (empresa_id, ativo);
 CREATE INDEX IF NOT EXISTS pedidos_empresa_idx ON pedidos (empresa_id, criado_em DESC);
+
+-- ===== Repaginada: aprovação, atividade e alcance =====
+-- Alcance dos assistentes de IA (o que podem ver e fazer).
+ALTER TABLE empresas ADD COLUMN IF NOT EXISTS permite_pedidos BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE empresas ADD COLUMN IF NOT EXISTS mostrar_sem_estoque BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE empresas ADD COLUMN IF NOT EXISTS mostrar_dados_loja BOOLEAN NOT NULL DEFAULT true;
+
+-- Preferências da integração.
+ALTER TABLE integracoes ADD COLUMN IF NOT EXISTS nome_sistema TEXT NOT NULL DEFAULT '';
+ALTER TABLE integracoes ADD COLUMN IF NOT EXISTS importar_categoria BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE integracoes ADD COLUMN IF NOT EXISTS importar_descricao BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE integracoes ADD COLUMN IF NOT EXISTS sync_automatico BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE integracoes ADD COLUMN IF NOT EXISTS aplicar_estoque_sozinho BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE integracoes ADD COLUMN IF NOT EXISTS pular_proxima BOOLEAN NOT NULL DEFAULT false;
+
+-- Prévia de sincronização aguardando aprovação (ou já resolvida).
+CREATE TABLE IF NOT EXISTS sincronizacoes (
+  id            SERIAL PRIMARY KEY,
+  empresa_id    INTEGER NOT NULL REFERENCES empresas(id) ON DELETE CASCADE,
+  origem        TEXT NOT NULL CHECK (origem IN ('manual', 'automatica')),
+  status        TEXT NOT NULL DEFAULT 'pendente' CHECK (status IN ('pendente', 'aprovada', 'recusada', 'substituida', 'expirada', 'aplicada_sozinha')),
+  mudancas      JSONB NOT NULL,
+  dados         JSONB NOT NULL,
+  criado_em     TIMESTAMPTZ NOT NULL DEFAULT now(),
+  resolvido_em  TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS sincronizacoes_empresa_idx ON sincronizacoes (empresa_id, criado_em DESC);
+
+-- Registro do que foi feito (quem, o quê, quando).
+CREATE TABLE IF NOT EXISTS atividades (
+  id          SERIAL PRIMARY KEY,
+  empresa_id  INTEGER NOT NULL REFERENCES empresas(id) ON DELETE CASCADE,
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  ator_tipo   TEXT NOT NULL CHECK (ator_tipo IN ('voce', 'assistente', 'sistema', 'pontus')),
+  ator_nome   TEXT NOT NULL DEFAULT '',
+  acao        TEXT NOT NULL,
+  detalhe     TEXT NOT NULL DEFAULT '',
+  categoria   TEXT NOT NULL DEFAULT 'catalogo' CHECK (categoria IN ('pedidos', 'catalogo', 'conexoes', 'empresa'))
+);
+CREATE INDEX IF NOT EXISTS atividades_empresa_idx ON atividades (empresa_id, criado_em DESC);
+
+-- Cada assistente conectado por um cliente (uma autorização OAuth).
+CREATE TABLE IF NOT EXISTS conexoes (
+  id                SERIAL PRIMARY KEY,
+  empresa_id        INTEGER NOT NULL REFERENCES empresas(id) ON DELETE CASCADE,
+  client_id         TEXT NOT NULL REFERENCES oauth_clientes(client_id) ON DELETE CASCADE,
+  cliente_nome      TEXT NOT NULL DEFAULT '',
+  cliente_telefone  TEXT NOT NULL DEFAULT '',
+  criado_em         TIMESTAMPTZ NOT NULL DEFAULT now(),
+  ultimo_uso        TIMESTAMPTZ NOT NULL DEFAULT now(),
+  revogada          BOOLEAN NOT NULL DEFAULT false,
+  revogada_em       TIMESTAMPTZ
+);
+ALTER TABLE oauth_tokens ADD COLUMN IF NOT EXISTS conexao_id INTEGER REFERENCES conexoes(id) ON DELETE CASCADE;
+
+-- Link de convite (página /c/<slug>): pergunta que abre no assistente.
+ALTER TABLE empresas ADD COLUMN IF NOT EXISTS pergunta_inicial TEXT;

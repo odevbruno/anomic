@@ -35,7 +35,7 @@ function criarServidor() {
   const router = require("./api/router.js");
   return http.createServer(async (req, res) => {
     const urlPath = decodeURIComponent(req.url.split("?")[0]);
-    if (urlPath.startsWith("/api/") || urlPath === "/api" || urlPath.startsWith("/oauth/") || urlPath.startsWith("/.well-known/")) {
+    if (urlPath.startsWith("/api/") || urlPath === "/api" || urlPath.startsWith("/oauth/") || urlPath.startsWith("/c/") || urlPath.startsWith("/.well-known/")) {
       return router(req, res);
     }
     let arq = urlPath === "/" ? "/index.html" : urlPath;
