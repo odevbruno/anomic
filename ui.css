@@ -138,7 +138,7 @@ code, pre, kbd { font-family: var(--font-mono); font-size: 12.5px; }
 
 /* ---------- Cartões ---------- */
 .card { background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-card); }
-.card + .card { margin-top: 20px; }
+section > .card + .card, #lista-pedidos > .card + .card { margin-top: 20px; }
 .card-header { display: flex; align-items: center; gap: 10px; padding: 18px 20px 0; }
 .card-header svg { width: 18px; height: 18px; color: var(--muted-foreground); flex: none; }
 .card-header h2 { font-size: 15px; font-weight: 600; }
@@ -266,3 +266,75 @@ dialog.dialogo::backdrop { background: rgb(16 18 20 / 0.45); }
 }
 html, body { overflow-x: clip; }
 .layout > * { min-width: 0; }
+
+/* =========================================================
+   Revisão visual 2: alinhamentos e telas pequenas
+   ========================================================= */
+.page-header p, .apoio, .callout p, .vazio p { text-wrap: pretty; }
+.page-header h1 { text-wrap: balance; }
+
+/* Rótulo com "opcional" na mesma linha (não empurra o campo para baixo) */
+.campo .opcional { font-weight: 400; color: var(--muted-foreground); margin-left: 4px; }
+.campo > .ajuda { margin-top: -2px; }
+
+/* Botão da conta: avatar redondo, sem pílula em volta */
+#btn-menu { width: 40px; height: 40px; padding: 0; border-radius: 999px; }
+#btn-menu .avatar { width: 32px; height: 32px; font-size: 12px; }
+
+/* Lista de produtos em colunas fixas: preço e ações sempre alinhados */
+.list-row.produto { display: grid; grid-template-columns: minmax(0, 1fr) 120px 168px; gap: 16px; }
+.list-row.produto .valor { text-align: right; }
+.list-row.produto .acoes { justify-content: flex-end; }
+.list-row .titulo .nome { min-width: 0; }
+
+/* Carregando */
+.carregando { display: grid; place-items: center; min-height: calc(100vh - 60px); color: var(--muted-foreground); gap: 12px; }
+.carregando .giro { width: 22px; height: 22px; border-radius: 999px; border: 2px solid var(--border); border-top-color: var(--primary); animation: girar .8s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+
+/* Pedido: botão do WhatsApp não compete com a ação principal da tela */
+.pedido-card .cabeca .numero { flex-wrap: wrap; }
+
+@media (max-width: 760px) {
+  /* Indicadores viram uma lista compacta, todos com o mesmo tamanho */
+  .stat-grid, .stat-grid.tres, .stat-grid.duas { grid-template-columns: 1fr; gap: 10px; }
+  .stat-grid.tres > :last-child:nth-child(odd) { grid-column: auto; }
+  .stat { flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; }
+  .stat .valor { font-size: 20px; order: 3; margin-left: auto; }
+  .stat .rotulo { font-size: 13px; color: var(--body); }
+}
+
+@media (max-width: 640px) {
+  /* Produto: título em cima; preço à esquerda e ações à direita embaixo */
+  .list-row.produto { grid-template-columns: 1fr auto; gap: 6px 12px; }
+  .list-row.produto .principal { grid-column: 1 / -1; }
+  .list-row.produto .valor { text-align: left; }
+  .list-row.produto .acoes { width: auto; }
+
+  /* Itens do pedido: cada item vira uma linha "2× Produto ........ R$ 179,80" */
+  .tabela.responsiva thead { display: none; }
+  .tabela.responsiva tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .tabela.responsiva td { padding: 0; border: 0; }
+  .tabela.responsiva td.qtd { display: none; }
+  .tabela.responsiva td.preco { grid-column: 1; grid-row: 2; text-align: left; color: var(--muted-foreground); font-size: 12.5px; }
+  .tabela.responsiva td.sub { grid-column: 2; grid-row: 1; color: var(--foreground); font-weight: 500; }
+  .tabela.responsiva .so-celular { display: inline; }
+  .pedido-card .total { font-size: 20px; }
+  .tabs-mobile .rotulo-longo { display: none; }
+  .tabs-mobile .rotulo-curto { display: inline; }
+}
+.so-celular, .rotulo-curto { display: none; }
+.list-row.produto { grid-template-columns: minmax(0, 1fr) 168px 110px; }
+.list-row .titulo .tags { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .list-row.produto { grid-template-columns: 1fr auto; }
+  .list-row.produto .principal { grid-column: 1 / -1; }
+  .list-row.produto .valor { grid-row: 2; grid-column: 1; align-self: center; }
+  .list-row.produto .acoes { grid-row: 2; grid-column: 2; }
+  .list-row .titulo { display: block; }
+  .list-row .titulo .tags { display: flex; margin: 4px 0 2px; }
+  .tabs-mobile { gap: 4px; padding: 8px 12px; }
+  .tabs-mobile .nav-item { padding: 0 12px; gap: 6px; }
+  .tabs-mobile .nav-item > svg { display: none; }
+  .pedido-card .rodape-form .btn { flex: 1 1 100%; }
+}

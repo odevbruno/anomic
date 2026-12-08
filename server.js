@@ -16,7 +16,7 @@ const TYPES = {
   ".woff2": "font/woff2",
 };
 // Só estes arquivos são servidos como estáticos (nada de lib/, data/, .env…).
-const ESTATICOS = new Set(["/index.html", "/painel.html", "/app.js", "/painel.js", "/catalogo.js", "/styles.css", "/ui.css", "/tema.js",
+const ESTATICOS = new Set(["/index.html", "/demo.html", "/painel.html", "/app.js", "/painel.js", "/catalogo.js", "/styles.css", "/ui.css", "/tema.js",
   "/fonts/figtree-400.woff2", "/fonts/figtree-500.woff2", "/fonts/figtree-600.woff2"]);
 
 // Carrega .env local (se existir) sem depender de pacote externo.

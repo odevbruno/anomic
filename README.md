@@ -30,7 +30,8 @@ npm run dev
 ```
 
 - Painel da empresa: **http://localhost:5173/painel**
-- Página de demonstração antiga: http://localhost:5173/
+- Site (landing page): http://localhost:5173/
+- Demonstração interativa antiga: http://localhost:5173/demo
 - Empresa demo já criada (só em dev): `demo@pontus.local` / `pontus-demo` (TecnoPonto, fictícia)
 
 Para zerar o banco local: pare o servidor e apague `data/pglite/`.
@@ -144,7 +145,9 @@ O token vale só para a empresa autorizada.
 | `scripts/erp-exemplo.js` | API fictícia "Gestor Fácil" para testar a integração |
 | `scripts/e2e.js` | Roteiro ponta a ponta automatizado |
 | `test/` | Testes automáticos (`node:test`) |
-| `index.html`, `app.js`, `catalogo.js` | Demonstração antiga (TecnoPonto), mantida |
+| `index.html` | Site / landing page |
+| `ui.css`, `tema.js`, `fonts/` | Padrão visual (tokens Ordim, Figtree, tema claro/escuro) |
+| `demo.html`, `app.js`, `catalogo.js`, `styles.css` | Demonstração antiga (TecnoPonto), em /demo |
 
 ## Limitações conhecidas (desta etapa)
 

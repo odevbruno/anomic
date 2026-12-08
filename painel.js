@@ -132,6 +132,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#menu-p
 // ---------- Entrada ----------
 function mostrarEntrada() {
   conta = null;
+  $("#carregando").classList.add("oculto");
   clearInterval(timerPedidos);
   $("#entrada").classList.remove("oculto");
   $("#app").classList.add("oculto");
@@ -220,15 +221,15 @@ function renderProdutos() {
     return;
   }
   el.innerHTML = lista.map((p) => `
-    <div class="list-row${p.ativo ? "" : " inativo"}">
+    <div class="list-row produto${p.ativo ? "" : " inativo"}">
       <div class="principal">
-        <div class="titulo">${esc(p.nome)} ${tag("origem", p.origem)}${!p.ativo ? ' <span class="tag tag-neutral">Desativado: saiu do seu sistema</span>' : p.estoque === 0 ? ' <span class="tag tag-danger">Sem estoque</span>' : ""}</div>
+        <div class="titulo"><span class="nome">${esc(p.nome)}</span><span class="tags">${tag("origem", p.origem)}${!p.ativo ? ' <span class="tag tag-neutral">Desativado: saiu do seu sistema</span>' : p.estoque === 0 ? ' <span class="tag tag-danger">Sem estoque</span>' : ""}</span></div>
         <div class="apoio">Código ${esc(p.sku)}${p.categoria ? " · " + esc(p.categoria) : ""} · ${p.estoque} em estoque</div>
       </div>
-      <div class="valor">${esc(p.precoFormatado)}</div>
       <div class="acoes">${p.origem === "manual"
         ? `<button class="btn btn-ghost btn-sm" type="button" data-editar="${esc(p.sku)}">Editar</button><button class="btn btn-ghost btn-sm" type="button" data-remover="${esc(p.sku)}">Remover</button>`
-        : '<span class="apoio" title="Preço e estoque vêm da integração">Altere no seu sistema</span>'}</div>
+        : ""}</div>
+      <div class="valor">${esc(p.precoFormatado)}</div>
     </div>`).join("");
 }
 $("#busca-produto").addEventListener("input", renderProdutos);
@@ -310,12 +311,12 @@ async function carregarPedidos() {
           ${avatar(p.cliente.nome)}
           <div class="principal"><div class="titulo">${esc(p.cliente.nome)}</div><div class="apoio">${esc(p.cliente.telefoneFormatado)}${p.observacao ? " · " + esc(p.observacao) : ""}</div></div>
         </div>
-        <div class="tabela-wrap"><table class="tabela">
+        <div class="tabela-wrap"><table class="tabela responsiva">
           <thead><tr><th>Produto</th><th class="num">Qtd.</th><th class="num">Preço</th><th class="num">Subtotal</th></tr></thead>
-          <tbody>${p.itens.map((i) => `<tr><td>${esc(i.nome)} <span class="apoio">${esc(i.sku)}</span></td><td class="num">${i.quantidade}</td><td class="num">${BRL(i.preco)}</td><td class="num">${BRL(i.subtotal)}</td></tr>`).join("")}</tbody>
+          <tbody>${p.itens.map((i) => `<tr><td><span class="so-celular">${i.quantidade}× </span>${esc(i.nome)} <span class="apoio">${esc(i.sku)}</span></td><td class="num qtd">${i.quantidade}</td><td class="num preco">${BRL(i.preco)}<span class="so-celular"> cada</span></td><td class="num sub">${BRL(i.subtotal)}</td></tr>`).join("")}</tbody>
         </table></div>
         <div class="rodape-form">
-          <a class="btn btn-primary btn-sm" href="${esc(p.whatsappCliente)}" target="_blank" rel="noopener">Chamar o cliente no WhatsApp</a>
+          <a class="btn btn-outline btn-sm" href="${esc(p.whatsappCliente)}" target="_blank" rel="noopener">Chamar o cliente no WhatsApp</a>
           ${p.status === "criado" ? `<button class="btn btn-ghost btn-sm" type="button" data-cancelar="${p.numero}">Cancelar pedido</button>` : ""}
         </div>
       </div>
@@ -360,7 +361,7 @@ function renderStatusInteg(i) {
   $("#integ-status").innerHTML = `
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${tag("integracao", i.ultimoStatus)}
       <span class="apoio">${i.ultimoSyncEm ? "Última tentativa em " + dataHora(i.ultimoSyncEm) : "Configuração salva, falta sincronizar."}${i.chaveFinal ? " · chave guardada " + esc(i.chaveFinal) : ""} · todo dia às 6h o Pontus sincroniza sozinho</span></div>
-    ${i.ultimoResumo ? `<div class="alerta ${i.ultimoStatus === "erro" ? "alerta-erro" : "alerta-ok"}">${esc(i.ultimoResumo)}</div>` : ""}`;
+    ${i.ultimoResumo ? (i.ultimoStatus === "erro" ? `<div class="alerta alerta-erro">${esc(i.ultimoResumo)}</div>` : `<p style="margin:10px 0 0">${esc(i.ultimoResumo)}</p>`) : ""}`;
 }
 
 async function carregarIntegracao() {
@@ -372,7 +373,8 @@ async function carregarIntegracao() {
   if (i) {
     f.baseUrl.value = i.baseUrl; f.caminho.value = i.caminho; f.authTipo.value = i.authTipo; f.authNome.value = i.authNome;
     f.listaEm.value = i.listaEm; f.paginaParam.value = i.paginaParam; f.chave.value = "";
-    f.chave.placeholder = i.chaveFinal ? `Chave guardada (${i.chaveFinal}). Deixe vazio para manter.` : "Cole a chave aqui";
+    f.chave.placeholder = i.chaveFinal ? `Chave guardada (${i.chaveFinal})` : "Cole a chave aqui";
+  $("#ajuda-chave").textContent = i.chaveFinal ? "Deixe vazio para manter a chave guardada. Ela fica cifrada e nunca volta para a tela." : "Guardada cifrada. Ela nunca volta para a tela.";
     for (const k of CAMPOS_MAPA) f["map_" + k].value = (i.mapeamento || {})[k] || "";
   }
   ajustarCampoAuth();
@@ -447,6 +449,7 @@ async function iniciar() {
   const r = await api("GET", "/api/conta");
   if (!r.ok) return mostrarEntrada();
   conta = r;
+  $("#carregando").classList.add("oculto");
   $("#entrada").classList.add("oculto");
   $("#app").classList.remove("oculto");
   $("#menu-usuario").classList.remove("oculto");

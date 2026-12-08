@@ -20,7 +20,7 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
   </button>
   <div class="menu oculto" id="menu-usuario">
-    <button class="btn btn-ghost" id="btn-menu" type="button" aria-haspopup="menu" aria-expanded="false">
+    <button class="btn btn-ghost btn-icon" id="btn-menu" type="button" aria-haspopup="menu" aria-expanded="false">
       <span class="avatar tag-info" id="menu-iniciais" aria-hidden="true"></span><span class="sr-only">Menu da conta</span>
     </button>
     <div class="menu-painel oculto" id="menu-painel" role="menu">
@@ -34,6 +34,8 @@
     </div>
   </div>
 </header>
+
+<div class="carregando" id="carregando" role="status"><span class="giro" aria-hidden="true"></span><span>Carregando o painel…</span></div>
 
 <!-- ================= Entrada ================= -->
 <main id="entrada" class="conteudo oculto" style="margin:0 auto;max-width:980px">
@@ -78,9 +80,9 @@
     <nav class="sidebar" aria-label="Seções" id="nav-principal">
       <button class="nav-item" data-secao="catalogo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Catálogo</button>
       <button class="nav-item" data-secao="pedidos" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2Z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>Pedidos<span class="contador tag tag-info oculto" data-contador-pedidos></span></button>
-      <button class="nav-item" data-secao="integracao" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0ZM12 18v4"/></svg>Conectar meu sistema</button>
-      <button class="nav-item" data-secao="empresa" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>Dados da empresa</button>
-      <button class="nav-item" data-secao="conectar" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>Conectar no assistente</button>
+      <button class="nav-item" data-secao="integracao" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0ZM12 18v4"/></svg><span class="rotulo-longo">Conectar meu sistema</span><span class="rotulo-curto">Sistema</span></button>
+      <button class="nav-item" data-secao="empresa" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg><span class="rotulo-longo">Dados da empresa</span><span class="rotulo-curto">Empresa</span></button>
+      <button class="nav-item" data-secao="conectar" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg><span class="rotulo-longo">Conectar no assistente</span><span class="rotulo-curto">Assistente</span></button>
     </nav>
 
     <main class="conteudo" id="conteudo">
@@ -154,16 +156,16 @@
                   <option value="nenhuma">A API não pede chave</option>
                 </select></label>
               <label class="campo" id="campo-auth-nome">Nome do cabeçalho ou parâmetro<input name="authNome" placeholder="X-API-Key"></label>
-              <label class="campo inteiro">Chave da API<input name="chave" type="password" autocomplete="off" placeholder="Cole a chave aqui"><span class="ajuda">Guardada cifrada. Ela nunca volta para a tela.</span></label>
+              <label class="campo inteiro">Chave da API<input name="chave" type="password" autocomplete="off" placeholder="Cole a chave aqui"><span class="ajuda" id="ajuda-chave">Guardada cifrada. Ela nunca volta para a tela.</span></label>
               <label class="campo">Onde está a lista na resposta<input name="listaEm" placeholder="data"><span class="ajuda">Deixe vazio se a resposta já for a lista.</span></label>
               <label class="campo">Parâmetro de página<input name="paginaParam" placeholder="pagina"><span class="ajuda">Opcional. Só se a API devolve os produtos em páginas.</span></label>
-              <div class="secao-form inteiro">Qual campo da API corresponde a cada informação <span class="apoio">— use ponto para campo dentro de campo, ex.: estoque.saldo</span></div>
+              <div class="secao-form inteiro">Qual campo da API corresponde a cada informação<div class="apoio" style="font-weight:400;margin-top:2px">Use ponto para campo dentro de campo, por exemplo estoque.saldo.</div></div>
               <label class="campo">Código<input name="map_sku" required placeholder="codigo"></label>
               <label class="campo">Nome<input name="map_nome" required placeholder="descricao"></label>
               <label class="campo">Preço<input name="map_preco" required placeholder="preco"></label>
               <label class="campo">Estoque<input name="map_estoque" required placeholder="estoque"></label>
-              <label class="campo">Categoria <span class="ajuda">opcional</span><input name="map_categoria" placeholder="categoria"></label>
-              <label class="campo">Descrição <span class="ajuda">opcional</span><input name="map_descricao" placeholder="detalhes"></label>
+              <label class="campo"><span>Categoria <span class="opcional">(opcional)</span></span><input name="map_categoria" placeholder="categoria"></label>
+              <label class="campo"><span>Descrição <span class="opcional">(opcional)</span></span><input name="map_descricao" placeholder="detalhes"></label>
             </div>
             <div class="rodape-form">
               <button type="button" class="btn btn-outline" id="btn-integ-testar">Testar conexão</button>
@@ -247,7 +249,7 @@
         <label class="campo">Preço (R$)<input name="preco" required placeholder="49,90" inputmode="decimal"></label>
         <label class="campo">Estoque<input name="estoque" required inputmode="numeric" placeholder="10"></label>
         <label class="campo">Categoria<input name="categoria" maxlength="80" placeholder="Cozinha"></label>
-        <label class="campo">Código <span class="ajuda">opcional</span><input name="sku" maxlength="64" placeholder="Gerado sozinho"></label>
+        <label class="campo"><span>Código <span class="opcional">(opcional)</span></span><input name="sku" maxlength="64" placeholder="Gerado sozinho"></label>
         <label class="campo inteiro">Descrição<textarea name="descricao" rows="2" maxlength="2000" placeholder="O que o cliente precisa saber para escolher."></textarea></label>
       </div>
       <div class="alerta alerta-erro oculto" data-erro role="alert"></div>
