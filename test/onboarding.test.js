@@ -87,14 +87,12 @@ test("login errado não revela se o e-mail existe; sair encerra a sessão", asyn
   assert.equal((await c.get("/api/conta")).status, 401);
 });
 
-test("demonstração antiga continua lendo /api/store (TecnoPonto) e não aceita escrita anônima", async () => {
-  const c = cliente(s.base);
-  const r = await c.get("/api/store");
-  assert.equal(r.status, 200);
-  assert.equal(r.json.loja.nome, "TecnoPonto");
-  assert.equal(r.json.catalogo.length, 20);
-  assert.equal(r.json.catalogo[0].id.length > 0, true);
-  assert.equal((await c.post("/api/store", { acao: "reset" })).status, 401);
+test("página /demo antiga saiu: o link leva para a demonstração da home", async () => {
+  const r = await fetch(s.base + "/demo", { redirect: "manual" });
+  assert.equal(r.status, 302);
+  assert.equal(r.headers.get("location"), "/#demo");
+  assert.equal((await fetch(s.base + "/api/store")).status, 404);
+  assert.equal((await fetch(s.base + "/app.js")).status, 404);
 });
 
 test("roteamento da Vercel (?__p=) chega nas mesmas rotas", async () => {

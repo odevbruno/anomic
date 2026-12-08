@@ -16,7 +16,7 @@ const TYPES = {
   ".woff2": "font/woff2",
 };
 // Só estes arquivos são servidos como estáticos (nada de lib/, data/, .env…).
-const ESTATICOS = new Set(["/index.html", "/demo.html", "/painel.html", "/app.js", "/painel.js", "/catalogo.js", "/styles.css", "/ui.css", "/tema.js", "/vitrine.js",
+const ESTATICOS = new Set(["/index.html", "/painel.html", "/painel.js", "/ui.css", "/tema.js", "/vitrine.js",
   "/fonts/figtree-400.woff2", "/fonts/figtree-500.woff2", "/fonts/figtree-600.woff2"]);
 
 // Carrega .env local (se existir) sem depender de pacote externo.
@@ -37,6 +37,11 @@ function criarServidor() {
     const urlPath = decodeURIComponent(req.url.split("?")[0]);
     if (urlPath.startsWith("/api/") || urlPath === "/api" || urlPath.startsWith("/oauth/") || urlPath.startsWith("/c/") || urlPath.startsWith("/v/") || urlPath.startsWith("/.well-known/")) {
       return router(req, res);
+    }
+    // A página /demo antiga saiu: o link agora abre a demonstração da home.
+    if (urlPath === "/demo" || urlPath === "/demo.html") {
+      res.writeHead(302, { Location: "/#demo" });
+      return res.end();
     }
     let arq = urlPath === "/" ? "/index.html" : urlPath;
     if (!path.extname(arq)) arq += ".html"; // cleanUrls, como na Vercel

@@ -283,24 +283,6 @@ async function rotear(req, res) {
     return res.status(200).json({ pedido: await pedidos.cancelar(id, Number(r[1])) });
   }
 
-  // ---------- Compatibilidade com a demonstração antiga (index.html) ----------
-  if (path === "/api/store") {
-    if (m !== "GET") throw new ErroHttp(401, "Edição do catálogo agora é pelo painel (/painel), com login.");
-    const e = await empresas.porSlug(query.get("loja") || seed.DEMO_SLUG);
-    if (!e) throw new ErroHttp(404, "Loja não encontrada.");
-    const lista = await produtos.listar(e.id);
-    const loja = empresas.publica(e);
-    return res.status(200).json({
-      loja,
-      catalogo: lista.map((p) => ({ id: p.sku, nome: p.nome, categoria: p.categoria, preco: p.preco, estoque: p.estoque, desc: p.descricao })),
-      pedidos: [],
-      fonte: db.modo(),
-    });
-  }
-  if (path === "/api/orders") {
-    throw new ErroHttp(410, "Pedidos agora são criados pelo agente via MCP (ferramenta iniciar_pedido).");
-  }
-
   throw new ErroHttp(404, "Rota não encontrada.");
 }
 

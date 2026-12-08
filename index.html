@@ -44,6 +44,69 @@
   .rodape-lp { border-top: 1px solid var(--border); padding: 28px 0 40px; }
   .rodape-lp .lp { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted-foreground); }
   .rodape-lp a { color: var(--muted-foreground); }
+  /* ---------- Demonstração: uma venda pelo assistente do cliente ---------- */
+  dialog.dialogo.demo { width: min(1040px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; }
+  .demo-topo { position: relative; display: flex; align-items: flex-start; gap: 16px; padding: 22px 24px 16px; }
+  .demo-topo h2 { font-size: 20px; font-weight: 500; letter-spacing: -.015em; }
+  .demo-topo .apoio { margin: 4px 0 0; }
+  .demo-topo .espaco { flex: 1; }
+  .demo-abas { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--secondary); flex: none; }
+  .demo-abas button { height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--muted-foreground); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+  .demo-abas button[aria-selected="true"] { background: var(--card); color: var(--foreground); box-shadow: 0 1px 2px rgb(16 18 20 / .08); }
+  .demo-abas button:focus-visible, .demo-fechar:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .demo-palco { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; padding: 0 24px; }
+  .demo-lado { border: 1px solid var(--border); border-radius: 20px; background: var(--background); display: flex; flex-direction: column; min-height: 440px; overflow: hidden; }
+  .demo-cab { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--card); font-size: 13px; color: var(--muted-foreground); }
+  .demo-cab b { color: var(--foreground); font-weight: 600; }
+  .demo-cab svg { width: 16px; height: 16px; flex: none; color: var(--primary); }
+  .demo-chat { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 16px; }
+  .demo-chat .bolha { font-size: 14px; line-height: 1.45; }
+  .demo-chat .bolha.ia { background: var(--card); border: 1px solid var(--border); }
+  .demo-passo { animation: entrar 380ms cubic-bezier(.2,.7,.2,1) both; }
+  .demo-tool { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted-foreground); }
+  .demo-tool .tag { font-family: var(--font-mono); }
+  .demo-itens { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+  .demo-item { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 8px 10px; border-radius: 12px; background: var(--muted); }
+  .demo-item span { color: var(--foreground); }
+  .demo-item small { display: block; font-size: 12px; color: var(--muted-foreground); }
+  .demo-item b { font-weight: 500; color: var(--foreground); white-space: nowrap; font-size: 13px; }
+  .demo-digitando { display: inline-flex; gap: 4px; padding: 12px 14px; border-radius: 16px; border-bottom-left-radius: 4px; background: var(--card); border: 1px solid var(--border); width: fit-content; }
+  .demo-digitando i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted-foreground); animation: pulsar 1s infinite; }
+  .demo-digitando i:nth-child(2) { animation-delay: .15s; } .demo-digitando i:nth-child(3) { animation-delay: .3s; }
+  .demo-zap .demo-cab svg { color: var(--success); }
+  .demo-zap-corpo { flex: 1; padding: 16px; display: flex; flex-direction: column; justify-content: center; }
+  .demo-espera { text-align: center; color: var(--muted-foreground); font-size: 13px; }
+  .demo-msg { background: var(--card); border: 1px solid var(--border); border-radius: 16px; border-top-left-radius: 4px; padding: 12px 14px; font-size: 13px; line-height: 1.5; color: var(--body); white-space: pre-line; align-self: flex-start; }
+  .demo-msg b { color: var(--foreground); font-weight: 600; }
+  .demo-msg-tag { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .demo-resultado { margin: 16px 24px 0; padding: 20px; border-radius: 20px; background: var(--primary-soft); }
+  .demo-resultado h3 { font-size: 15px; font-weight: 600; color: var(--primary-soft-foreground); }
+  .demo-res-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+  .demo-res { background: var(--card); border-radius: 16px; padding: 14px 16px; }
+  .demo-res .avatar { width: 28px; height: 28px; }
+  .demo-res .avatar svg { width: 14px; height: 14px; }
+  .demo-res b { display: block; margin-top: 10px; font-weight: 600; color: var(--foreground); font-size: 14px; }
+  .demo-res p { margin: 4px 0 0; font-size: 13px; color: var(--muted-foreground); }
+  .demo .d-rodape { align-items: center; }
+  .demo .d-rodape .apoio { margin: 0 auto 0 0; }
+  @media (max-width: 860px) {
+    dialog.dialogo.demo { margin: auto auto 0; width: 100vw; max-width: 100vw; max-height: 94vh; border-radius: 24px 24px 0 0; }
+    .demo-topo { flex-wrap: wrap; gap: 12px; padding: 18px 16px 12px; }
+    .demo-topo > div:first-child { padding-right: 40px; }
+    .demo-topo .espaco { display: none; }
+    .demo-fechar { position: absolute; top: 12px; right: 10px; }
+    .demo-topo .demo-abas { order: 3; width: 100%; }
+    .demo-abas button { flex: 1; }
+    .demo-palco { grid-template-columns: 1fr; padding: 0 16px; gap: 12px; }
+    .demo-lado { min-height: 0; }
+    .demo-zap-corpo { min-height: 96px; }
+    .demo-resultado { margin: 12px 16px 0; padding: 16px; }
+    .demo-res-grid { grid-template-columns: 1fr; }
+    .demo .d-rodape { flex-wrap: wrap; padding: 16px; }
+    .demo .d-rodape .apoio { width: 100%; }
+    .demo .d-rodape .btn { flex: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) { .demo-passo, .demo-digitando i { animation: none; } }
   @media (max-width: 860px) {
     .zz { grid-template-columns: 1fr; gap: 32px; }
     .zz .midia { order: -1; }
@@ -87,11 +150,11 @@
       <button class="btn btn-primary btn-lg" type="submit" id="btn-hero" disabled>Continuar</button>
     </form>
     <p class="apoio" style="margin:12px 0 0">Se o e-mail já tem conta, você entra. Se não, cria a conta da empresa em três passos.</p>
-    <a class="btn btn-tonal btn-sm" href="#como" style="margin-top:36px">Saiba mais <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+    <div class="duas" style="margin-top:36px"><a class="btn btn-tonal btn-sm" href="#demo" data-demo><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg> Ver demo</a><a class="btn btn-ghost btn-sm" href="#como">Saiba mais <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a></div>
   </section>
 
   <section id="como" class="faixa alt"><div class="lp zz sec">
-    <div><h2>O assistente responde só com o seu catálogo</h2><p>Nada de produto inventado ou preço velho. O Muse, o ChatGPT e o Claude consultam o Pontus, que devolve apenas o que você cadastrou ou o que veio do seu sistema.</p><a class="mais" href="/demo">Veja a demonstração <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    <div><h2>O assistente responde só com o seu catálogo</h2><p>Nada de produto inventado ou preço velho. O Muse, o ChatGPT e o Claude consultam o Pontus, que devolve apenas o que você cadastrou ou o que veio do seu sistema.</p><a class="mais" href="#demo" data-demo>Veja uma venda acontecendo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
     <div class="midia" aria-label="Exemplo com dados fictícios">
       <div class="card pop" style="padding:16px;display:flex;flex-direction:column;gap:8px">
         <div class="apoio" style="display:flex;gap:8px;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--border)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg><span>Muse conectado à <b style="color:var(--foreground);font-weight:600">Casa Aurora</b></span></div>
@@ -155,11 +218,45 @@
   <section class="faixa"><div class="lp sec" style="text-align:center;display:flex;flex-direction:column;align-items:center">
     <h2>Quer colocar sua empresa no Muse?</h2>
     <p style="margin:16px auto 0">Cadastre a empresa, monte o catálogo e conecte no assistente pelo painel. <b style="color:var(--foreground);font-weight:600">R$ 19,90 por mês</b>, sem fidelidade e sem comissão por pedido.</p>
-    <div class="duas" style="margin-top:28px"><a class="btn btn-primary btn-lg" href="/painel">Cadastrar minha empresa</a><a class="btn btn-tonal btn-lg" href="/demo">Ver demonstração</a></div>
+    <div class="duas" style="margin-top:28px"><a class="btn btn-primary btn-lg" href="/painel">Cadastrar minha empresa</a><a class="btn btn-tonal btn-lg" href="#demo" data-demo><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg> Ver demo</a></div>
   </div></section>
 </main>
 
-<footer class="rodape-lp"><div class="lp"><span>Pontus by 4nomic. Os exemplos desta página usam dados fictícios.</span><span><a href="/demo">Demonstração</a> · <a href="/painel">Painel da empresa</a></span></div></footer>
+<footer class="rodape-lp"><div class="lp"><span>Pontus by 4nomic. Os exemplos desta página usam dados fictícios.</span><span><a href="#demo" data-demo>Ver demo</a> · <a href="/painel">Painel da empresa</a></span></div></footer>
+
+<dialog class="dialogo demo" id="dlg-demo" aria-labelledby="demo-titulo">
+  <div class="demo-topo">
+    <div>
+      <h2 id="demo-titulo">Uma venda pelo assistente do cliente</h2>
+      <p class="apoio" id="demo-sub">O cliente pergunta no assistente que já usa e o pedido chega pronto na loja.</p>
+    </div>
+    <span class="espaco"></span>
+    <div class="demo-abas" role="tablist" aria-label="Escolha o exemplo">
+      <button type="button" role="tab" aria-selected="true" data-cena="produto">Produto</button>
+      <button type="button" role="tab" aria-selected="false" data-cena="servico">Serviço</button>
+    </div>
+    <button class="btn btn-ghost btn-icon demo-fechar" type="button" data-fechar-demo aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="demo-palco">
+    <section class="demo-lado" aria-label="Assistente de IA do cliente">
+      <div class="demo-cab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg><span><b id="demo-assistente">ChatGPT</b> do cliente, com o catálogo <span id="demo-de">da</span> <b id="demo-loja">loja</b></span></div>
+      <div class="demo-chat" id="demo-chat" aria-live="polite"></div>
+    </section>
+    <section class="demo-lado demo-zap" aria-label="WhatsApp da loja">
+      <div class="demo-cab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3Z"/></svg><span>WhatsApp <span id="demo-de2">da</span> <b id="demo-loja2">loja</b></span></div>
+      <div class="demo-zap-corpo" id="demo-zap" aria-live="polite"></div>
+    </section>
+  </div>
+  <div class="demo-resultado" id="demo-resultado" hidden>
+    <h3>O que o Pontus resolveu nessa venda</h3>
+    <div class="demo-res-grid" id="demo-res-grid"></div>
+  </div>
+  <div class="d-rodape">
+    <span class="apoio">Exemplo com dados fictícios.</span>
+    <button class="btn btn-tonal" type="button" id="demo-acao">Pular para o resultado</button>
+    <a class="btn btn-primary" href="/painel">Cadastrar minha empresa</a>
+  </div>
+</dialog>
 
 <script>
 (function () {
@@ -202,6 +299,129 @@
   document.getElementById("mosaico").innerHTML = pecas.map(function (p) {
     return '<div class="peca ' + p[2] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ic[p[1]] + '</svg><span>' + p[0] + '</span></div>';
   }).join("");
+
+  // ---------- Demonstração: uma venda pelo assistente do cliente (dados fictícios) ----------
+  var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  var CENAS = {
+    produto: {
+      assistente: "ChatGPT", loja: "Papelaria Boa Vista", de: "da",
+      passos: [
+        { q: "cli", t: "Preciso da lista do 5º ano: caderno de 10 matérias, lápis de cor de 24 cores e uma mochila. Tenho até R$ 200." },
+        { q: "tool", nome: "buscar_produtos", t: "Catálogo da Papelaria Boa Vista · 3 itens achados" },
+        { q: "ia", t: "Achei os três na Papelaria Boa Vista:", itens: [["Caderno universitário 10 matérias", "18 em estoque", "R$ 32,90"], ["Lápis de cor 24 cores", "9 em estoque", "R$ 27,50"], ["Mochila escolar com rodinhas", "4 em estoque", "R$ 119,90"]], fim: "Dá R$ 180,30, dentro do seu limite. Quer que eu monte o pedido?" },
+        { q: "cli", t: "Pode montar. Retiro amanhã de manhã. Ana Lima, (77) 99999-1234." },
+        { q: "tool", nome: "iniciar_pedido", t: "Pedido 1042 criado · R$ 180,30" },
+        { q: "ia", t: "Pronto! O pedido 1042 foi para a Papelaria Boa Vista. A loja confirma com você pelo WhatsApp." },
+        { q: "zap", tag: "Novo pedido", msg: "<b>Novo pedido #1042 — Papelaria Boa Vista</b>\nFeito pelo assistente de IA (ChatGPT)\n\n<b>Itens</b>\n• 1x Caderno universitário 10 matérias — R$ 32,90\n• 1x Lápis de cor 24 cores — R$ 27,50\n• 1x Mochila escolar com rodinhas — R$ 119,90\n\n<b>Total: R$ 180,30</b>\n\n<b>Cliente</b>\nNome: Ana Lima\nWhatsApp: (77) 99999-1234\nObservação: retiro amanhã de manhã" }
+      ],
+      resultado: [
+        ["Achou na primeira pergunta", "Os três itens da lista, com o preço e o estoque que a loja cadastrou, dentro do limite que a cliente deu."],
+        ["Pedido montado sem atendente", "Itens, total, nome, telefone e retirada organizados pelo assistente. Ninguém da loja digitou nada."],
+        ["A loja só confirma", "A mensagem chega pronta no WhatsApp, o pedido fica no painel e a cliente fica salva para a próxima compra."]
+      ]
+    },
+    servico: {
+      assistente: "Muse", loja: "Salão Flor de Lis", de: "do",
+      passos: [
+        { q: "cli", t: "Quero fazer pé e mão no sábado de manhã. Quanto fica?" },
+        { q: "tool", nome: "buscar_produtos", t: "Catálogo do Salão Flor de Lis · 2 serviços achados" },
+        { q: "ia", t: "O Salão Flor de Lis tem os dois:", itens: [["Manicure", "Serviço", "a partir de R$ 35,00"], ["Pedicure", "Serviço", "a partir de R$ 40,00"]], fim: "Fica a partir de R$ 75,00. Que horário você prefere no sábado?" },
+        { q: "cli", t: "Às 9h, se der. Carla Souza, (77) 98888-4321." },
+        { q: "tool", nome: "iniciar_pedido", t: "Pedido de agendamento 318 criado" },
+        { q: "ia", t: "Enviei o pedido de agendamento para sábado, às 9h. O salão confirma o horário com você pelo WhatsApp." },
+        { q: "zap", tag: "Pedido de agendamento", msg: "<b>Pedido de agendamento #318 — Salão Flor de Lis</b>\nFeito pelo assistente de IA (Muse)\n\n<b>Itens</b>\n• 1x Manicure — a partir de R$ 35,00\n• 1x Pedicure — a partir de R$ 40,00\n\n<b>Total estimado: a partir de R$ 75,00</b>\n\n<b>Cliente</b>\nNome: Carla Souza\nWhatsApp: (77) 98888-4321\nDia e horário que prefere: sábado, às 9h" }
+      ],
+      resultado: [
+        ["Pediu do jeito que fala", "“Pé e mão” virou manicure e pedicure, com o preço “a partir de” que o salão cadastrou."],
+        ["Horário e contato no mesmo pedido", "A preferência de sábado, às 9h, chega junto. Sem ida e volta de mensagem para marcar."],
+        ["O salão só confirma o horário", "O pedido de agendamento cai no WhatsApp e fica no painel, com a cliente salva."]
+      ]
+    }
+  };
+  var dlg = document.getElementById("dlg-demo"), chat = document.getElementById("demo-chat"), zap = document.getElementById("demo-zap");
+  var res = document.getElementById("demo-resultado"), acaoDemo = document.getElementById("demo-acao");
+  var cenaAtual = "produto", rodada = 0, timer = null, passoAtual = 0;
+  var lento = !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  function htmlPasso(p) {
+    if (p.q === "cli") return '<div class="bolha cli demo-passo">' + p.t + '</div>';
+    if (p.q === "tool") return '<div class="demo-tool demo-passo"><span class="tag tag-purple">' + p.nome + '</span><span>' + p.t + '</span></div>';
+    if (p.q === "ia") {
+      var itens = p.itens ? '<div class="demo-itens">' + p.itens.map(function (i) { return '<div class="demo-item"><span>' + i[0] + '<small>' + i[1] + '</small></span><b>' + i[2] + '</b></div>'; }).join("") + '</div>' : "";
+      return '<div class="bolha ia demo-passo">' + p.t + itens + (p.fim || "") + '</div>';
+    }
+    return "";
+  }
+  function mostrarPasso(c, p) {
+    var d = chat.querySelector(".demo-digitando"); if (d) d.remove();
+    if (p.q === "zap") {
+      zap.innerHTML = '<div class="demo-msg demo-passo"><div class="demo-msg-tag"><span class="tag tag-success">' + p.tag + '</span><span class="apoio">agora</span></div>' + p.msg + '</div>';
+      zap.style.justifyContent = "flex-start";
+    } else chat.insertAdjacentHTML("beforeend", htmlPasso(p));
+    chat.scrollTop = chat.scrollHeight;
+  }
+  function mostrarResultado(c) {
+    document.getElementById("demo-res-grid").innerHTML = c.resultado.map(function (r) {
+      return '<div class="demo-res demo-passo"><span class="avatar tag-success">' + CHECK + '</span><b>' + r[0] + '</b><p>' + r[1] + '</p></div>';
+    }).join("");
+    res.hidden = false;
+    acaoDemo.textContent = "Ver de novo";
+    if (lento) res.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  function rodar(nome) {
+    clearTimeout(timer); rodada++; cenaAtual = nome; passoAtual = 0;
+    var c = CENAS[nome], minha = rodada;
+    document.querySelectorAll(".demo-abas [data-cena]").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.cena === nome ? "true" : "false"); });
+    document.getElementById("demo-assistente").textContent = c.assistente;
+    document.getElementById("demo-loja").textContent = c.loja;
+    document.getElementById("demo-loja2").textContent = c.loja;
+    document.getElementById("demo-de").textContent = c.de;
+    document.getElementById("demo-de2").textContent = c.de;
+    chat.innerHTML = ""; zap.style.justifyContent = "";
+    zap.innerHTML = '<p class="demo-espera">O pedido chega aqui, montado.</p>';
+    res.hidden = true; acaoDemo.textContent = "Pular para o resultado";
+    if (!lento) { c.passos.forEach(function (p) { mostrarPasso(c, p); }); return mostrarResultado(c); }
+    (function proximo() {
+      if (minha !== rodada) return;
+      if (passoAtual >= c.passos.length) { timer = setTimeout(function () { if (minha === rodada) mostrarResultado(c); }, 700); return; }
+      var p = c.passos[passoAtual];
+      if (p.q === "ia") {
+        chat.insertAdjacentHTML("beforeend", '<div class="demo-digitando demo-passo" aria-hidden="true"><i></i><i></i><i></i></div>');
+        chat.scrollTop = chat.scrollHeight;
+      }
+      var espera = p.q === "cli" ? 900 : p.q === "tool" ? 700 : p.q === "zap" ? 1000 : 1300;
+      timer = setTimeout(function () { if (minha !== rodada) return; passoAtual++; mostrarPasso(c, p); proximo(); }, espera);
+    })();
+  }
+  function pularParaFim() {
+    clearTimeout(timer); rodada++;
+    var c = CENAS[cenaAtual];
+    while (passoAtual < c.passos.length) mostrarPasso(c, c.passos[passoAtual++]);
+    mostrarResultado(c);
+  }
+  function abrirDemo(nome) {
+    if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", ""); }
+    rodar(nome || "produto");
+  }
+  function fecharDemo() {
+    clearTimeout(timer); rodada++;
+    if (dlg.open) dlg.close();
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("[data-demo]");
+    if (a) { e.preventDefault(); abrirDemo("produto"); return; }
+    if (e.target.closest("[data-fechar-demo]")) fecharDemo();
+    var aba = e.target.closest(".demo-abas [data-cena]");
+    if (aba) rodar(aba.dataset.cena);
+  });
+  acaoDemo.addEventListener("click", function () { if (res.hidden) pularParaFim(); else rodar(cenaAtual); });
+  dlg.addEventListener("click", function (e) { if (e.target === dlg) fecharDemo(); });
+  dlg.addEventListener("close", function () {
+    clearTimeout(timer); rodada++;
+    if (location.hash === "#demo") history.replaceState(null, "", location.pathname + location.search);
+  });
+  if (location.hash === "#demo") abrirDemo("produto");
+  window.addEventListener("hashchange", function () { if (location.hash === "#demo") abrirDemo("produto"); });
 })();
 </script>
 </body>
