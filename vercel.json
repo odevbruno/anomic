@@ -21,6 +21,10 @@
     {
       "source": "/c/:slug",
       "destination": "/api/router?__p=/c/:slug"
+    },
+    {
+      "source": "/v/:slug",
+      "destination": "/api/router?__p=/v/:slug"
     }
   ],
   "crons": [

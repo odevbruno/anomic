@@ -72,13 +72,13 @@ test("token de uma empresa não abre o MCP de outra", async () => {
 });
 
 // ---------- Ferramentas (sem inventar nada) ----------
-test("initialize e tools/list expõem as 4 ferramentas com nomes compatíveis", async () => {
+test("initialize e tools/list expõem as 5 ferramentas com nomes compatíveis", async () => {
   const init = await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "1" } });
   assert.equal(init.result.protocolVersion, "2025-06-18");
   assert.match(init.result.instructions, /Casa Aurora/);
   const lista = await rpc("tools/list", {});
   const nomes = lista.result.tools.map((t) => t.name);
-  assert.deepEqual(nomes, ["buscar_produtos", "consultar_produto", "iniciar_pedido", "informacoes_da_loja"]);
+  assert.deepEqual(nomes, ["buscar_produtos", "consultar_produto", "iniciar_pedido", "meus_pedidos", "informacoes_da_loja"]);
   for (const n of nomes) assert.match(n, /^[a-zA-Z0-9_-]{1,64}$/);
 });
 
@@ -190,7 +190,7 @@ test("cliente MCP oficial (SDK) descobre o OAuth sozinho, conecta e chama as fer
   const sdk = await clienteSdk(mcpUrl, { nome: "Ana", telefone: "71 96666-5555" });
   try {
     const { tools } = await sdk.client.listTools();
-    assert.equal(tools.length, 4);
+    assert.equal(tools.length, 5);
     const r = await sdk.client.callTool({ name: "buscar_produtos", arguments: { busca: "panela" } });
     assert.equal(r.structuredContent.produtos[0].codigo, "AUR-001");
     const p = await sdk.client.callTool({ name: "iniciar_pedido", arguments: { itens: [{ codigo: "AUR-001", quantidade: 1 }] } });
@@ -233,7 +233,7 @@ test("permissões: sem pedidos pelo chat a ferramenta some; sem estoque e dados 
   assert.equal(r.result.structuredContent.encontrados, 0);
   await painel.post("/api/assistentes/permissoes", { permitePedidos: true, mostrarDadosLoja: true, mostrarSemEstoque: true });
   lista = (await rpc("tools/list", {})).result.tools.map((t) => t.name);
-  assert.equal(lista.length, 4);
+  assert.equal(lista.length, 5);
   r = await rpc("tools/call", { name: "buscar_produtos", arguments: { busca: "luminaria", incluir_sem_estoque: true } });
   assert.equal(r.result.structuredContent.encontrados, 1);
   const ativ = (await painel.get("/api/atividade")).json.feito.map((a) => a.acao);

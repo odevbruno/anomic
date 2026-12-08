@@ -16,7 +16,7 @@ const TYPES = {
   ".woff2": "font/woff2",
 };
 // Só estes arquivos são servidos como estáticos (nada de lib/, data/, .env…).
-const ESTATICOS = new Set(["/index.html", "/demo.html", "/painel.html", "/app.js", "/painel.js", "/catalogo.js", "/styles.css", "/ui.css", "/tema.js",
+const ESTATICOS = new Set(["/index.html", "/demo.html", "/painel.html", "/app.js", "/painel.js", "/catalogo.js", "/styles.css", "/ui.css", "/tema.js", "/vitrine.js",
   "/fonts/figtree-400.woff2", "/fonts/figtree-500.woff2", "/fonts/figtree-600.woff2"]);
 
 // Carrega .env local (se existir) sem depender de pacote externo.
@@ -35,7 +35,7 @@ function criarServidor() {
   const router = require("./api/router.js");
   return http.createServer(async (req, res) => {
     const urlPath = decodeURIComponent(req.url.split("?")[0]);
-    if (urlPath.startsWith("/api/") || urlPath === "/api" || urlPath.startsWith("/oauth/") || urlPath.startsWith("/c/") || urlPath.startsWith("/.well-known/")) {
+    if (urlPath.startsWith("/api/") || urlPath === "/api" || urlPath.startsWith("/oauth/") || urlPath.startsWith("/c/") || urlPath.startsWith("/v/") || urlPath.startsWith("/.well-known/")) {
       return router(req, res);
     }
     let arq = urlPath === "/" ? "/index.html" : urlPath;

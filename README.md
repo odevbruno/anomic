@@ -125,6 +125,37 @@ PONTUS_PERMITIR_REDE_LOCAL=1 npm run dev
    cliente e o acesso dele cai na hora. Em *Atividade* aparece tudo o que foi
    feito (por você, pelos assistentes, pelo sistema) e o que está previsto, com
    *Pular esta* e *Baixar registro* (CSV).
+10. **Vitrine (para quem não usa assistente).** Abra `/v/<slug>` (ou toque em
+   *Ou veja os produtos e peça por aqui mesmo* na página do convite). Busque,
+   adicione itens, toque em *Ver pedido*, preencha nome e WhatsApp e envie: o
+   pedido aparece em *Pedidos* como "feito na vitrine" e o botão *Abrir o
+   WhatsApp* traz a mensagem pronta. Busque algo que não existe (ex.: "régua"):
+   a vitrine oferece perguntar no WhatsApp da loja, e a busca vai para Resultados.
+11. **Resultados.** Em *Resultados* veja pedidos, valor, clientes novos e que
+   voltaram (7 ou 30 dias), o que mais saiu e **o que procuraram e você não
+   tem**. *Cadastrar produto* já abre o cadastro com o nome procurado; *Não
+   trabalho com isso* tira o termo da lista. *Mandar resumo no meu WhatsApp*
+   abre o resumo pronto para você mandar a si mesmo ou a um sócio.
+12. **Clientes.** Todo pedido (assistente ou vitrine) cria ou atualiza o cliente.
+   O aceite de novidades vem só do cliente: caixa na vitrine, desmarcada por
+   padrão, ou resposta ao assistente (`aceita_novidades`). Escreva o aviso em
+   *Avisar quem aceitou* (`{nome}` vira o primeiro nome) e toque em *Avisar* em
+   cada cliente: o WhatsApp abre com a mensagem e o rodapé "Para não receber
+   mais, responda SAIR". *Parar de enviar* atende quem pediu para sair; a loja
+   não consegue marcar aceite por conta própria. *Exportar* baixa a lista em CSV.
+13. **Repetir pedido.** No assistente, peça "quero o mesmo da última vez": a
+   ferramenta `meus_pedidos` mostra os pedidos feitos por aquela conexão (só a
+   dela), e o assistente confere os preços de hoje antes de montar o novo.
+14. **Serviços.** Em *Catálogo → Adicionar*, escolha *Serviço*: não pede
+   estoque e permite preço "a partir de". O assistente e a vitrine oferecem o
+   serviço enquanto ele estiver no catálogo. Pedido só de serviços chega como
+   *Pedido de agendamento*, com o dia e horário que o cliente prefere; com preço
+   "a partir de", o total vem como estimado. Na planilha, use as colunas `tipo`
+   (produto ou serviço) e `a_partir` (sim ou não).
+
+15. **Ajuda.** No painel, *Ajuda* (no menu lateral e no menu da conta) reúne
+   as dúvidas de uso por assunto, com busca. As faixas *Como funciona* de
+   Resultados, Catálogo, Pedidos e Clientes têm *Ver mais na Ajuda*.
 
 Sem túnel/deploy, os passos 4–6 são cobertos por `npm run e2e`.
 
@@ -141,10 +172,11 @@ Endpoint por empresa: `POST https://<seu-domínio>/api/mcp/<slug-da-empresa>`
 
 | Ferramenta | O que faz |
 |---|---|
-| `buscar_produtos` | busca por texto/categoria; devolve código, preço e estoque |
+| `buscar_produtos` | busca por texto/categoria; devolve código, tipo, preço e estoque (e registra a busca em Resultados) |
 | `consultar_produto` | preço e estoque atuais de um código |
 | `iniciar_pedido` | valida tudo-ou-nada, registra o pedido (status `criado`) e devolve a mensagem e o link `wa.me` |
 | `informacoes_da_loja` | horário, entrega, pagamento, garantia, endereço, categorias |
+| `meus_pedidos` | últimos pedidos feitos por esta mesma conexão, para o cliente repetir |
 
 Quem autoriza o OAuth é o **cliente** da loja (o catálogo é público): a tela só
 confirma o acesso e guarda, opcionalmente, nome e WhatsApp para os pedidos.
@@ -160,6 +192,37 @@ O token vale só para a empresa autorizada.
    A sincronização com a API roda todo dia às 9h UTC (Vercel Cron) e a qualquer
    momento pelo botão *Sincronizar agora*.
 
+## Assinatura (Kiwify, R$ 19,90/mês)
+
+- **Regras:** sem teste grátis; empresa nova nasce `pendente` e a loja só vende
+  depois de assinar. Sem pagamento, a loja sai do ar para os clientes
+  (assistente, `/c/`, `/v/`), mas o painel abre normalmente. Atraso na renovação
+  tem 3 dias de tolerância depois do fim do período; cancelamento vale até o fim
+  do mês pago; reembolso e chargeback tiram do ar na hora. As empresas que já
+  existiam quando a cobrança entrou ficam como `cortesia` (grátis).
+- **Fluxo:** o dono cadastra, monta o catálogo e configura tudo sem pagar. Logado,
+  ele vê a prévia do link e da vitrine (faixa "Prévia: só você está vendo"); os
+  clientes veem "temporariamente indisponível". No topo do painel, *Fora do ar ·
+  Colocar loja no ar* abre a lista de conferência (catálogo, WhatsApp, dados da
+  loja), o preço e *Ir para o pagamento* (Kiwify). Com o pagamento aprovado, o
+  topo passa a mostrar *Loja no ar*.
+- **Desligada por padrão:** sem `KIWIFY_CHECKOUT_URL`, toda loja fica no ar
+  (máquina local e testes).
+- **Configurar:**
+  1. Na Kiwify, crie o produto como assinatura mensal de R$ 19,90 e copie o link
+     de checkout (ex.: `https://pay.kiwify.com.br/XXXX`).
+  2. Em *Apps → Webhooks*, crie um webhook para
+     `https://SEU-DOMINIO/api/kiwify/webhook` com os gatilhos compra aprovada,
+     compra reembolsada, chargeback, assinatura cancelada, assinatura atrasada e
+     assinatura renovada, e anote o token.
+  3. Na Vercel, crie `KIWIFY_CHECKOUT_URL` e `KIWIFY_WEBHOOK_TOKEN` e publique de novo.
+- **Como liga o pagamento à empresa:** o botão do painel abre o checkout com
+  `?sck=<slug>`; renovações vêm pelo `subscription_id`; se nada disso bater, pelo
+  e-mail da compra igual ao da conta. O webhook confere o HMAC-SHA1 do corpo
+  (`?signature=`) e guarda cada aviso uma vez (`pagamentos_eventos`).
+- **Ajuste manual:** `npm run assinatura -- <slug>` mostra a situação;
+  `npm run assinatura -- <slug> ativa 30`, `cortesia` ou `pendente` muda.
+
 ## Rotas do painel (sessão da empresa, POST em JSON)
 
 | Rota | O quê |
@@ -173,6 +236,10 @@ O token vale só para a empresa autorizada.
 | `GET /api/produtos/exportar` · `POST /api/produtos/importar {csv, aplicar}` | exporta e importa o catálogo em CSV (sem `aplicar`, só mostra a prévia) |
 | `GET/POST /api/convite` | link de convite, QR e pergunta inicial |
 | `GET /c/<slug>` · `GET /api/convite/<slug>/qr.svg` | página pública do convite e QR (sem login) |
+| `GET /v/<slug>` · `POST /api/vitrine/<slug>/pedido` · `POST /api/vitrine/<slug>/procura` | vitrine pública, pedido (5 por WhatsApp por hora, 30 por loja a cada 10 min, campo-isca contra robôs) e registro de busca |
+| `GET /api/resultados?dias=7\|30` · `POST /api/resultados/ocultar {termo}` | resumo do período e lista "procuraram e não acharam" |
+| `GET /api/clientes` · `GET /api/clientes/exportar` · `POST /api/clientes/:id/parar-novidades` | clientes, CSV e parar de enviar novidades |
+| `POST /api/kiwify/webhook?signature=` | aviso de pagamento da Kiwify (público, assinado) |
 
 ## Estrutura
 
@@ -189,6 +256,10 @@ O token vale só para a empresa autorizada.
 | `lib/atividade.js` | Registro do que foi feito e do que está previsto |
 | `lib/conexoes.js` | Assistentes conectados e permissões |
 | `lib/convite.js` | Link de convite `/c/<slug>`, QR Code e pergunta inicial |
+| `lib/vitrine.js`, `vitrine.js` | Vitrine pública `/v/<slug>` (servidor e tela) |
+| `lib/resultados.js` | Resumo do período e buscas dos clientes |
+| `lib/clientes.js` | Clientes e aceite de novidades |
+| `lib/assinatura.js`, `scripts/assinatura.js` | Assinatura pela Kiwify (regras, webhook) e ajuste manual |
 | `lib/validar.js` | Validação de preço, estoque, telefone |
 | `scripts/erp-exemplo.js` | API fictícia "Gestor Fácil" para testar a integração |
 | `scripts/e2e.js` | Roteiro ponta a ponta automatizado |
@@ -207,6 +278,10 @@ O token vale só para a empresa autorizada.
 - A integração lê APIs REST que devolvem JSON com chave fixa (Bearer, header ou
   parâmetro). APIs com OAuth próprio do fornecedor ou XML ainda não são suportadas.
 - Sem limite de tentativas de login nem recuperação de senha.
+- *Avisar quem aceitou* abre o WhatsApp um cliente por vez (a loja envia). Envio
+  em massa automático exige a WhatsApp Cloud API e templates aprovados.
+- Serviço não tem agenda: o cliente informa o dia e horário que prefere, e a
+  loja confirma no WhatsApp.
 
 ## Pontus × 4nomic
 

@@ -1,7 +1,7 @@
 // Roteador único do Pontus (servidor local e função da Vercel).
 // Na Vercel, vercel.json reescreve /api/*, /oauth/* e /.well-known/* para
 // esta função, passando o caminho original em ?__p=.
-const { ErroHttp, withHelpers, lerCorpo, baseUrl, cors } = require("../lib/http");
+const { ErroHttp, withHelpers, lerCorpo, lerTexto, baseUrl, cors } = require("../lib/http");
 const db = require("../lib/db");
 const auth = require("../lib/auth");
 const empresas = require("../lib/empresas");
@@ -14,6 +14,10 @@ const seed = require("../lib/seed");
 const atividade = require("../lib/atividade");
 const conexoes = require("../lib/conexoes");
 const convite = require("../lib/convite");
+const vitrine = require("../lib/vitrine");
+const resultados = require("../lib/resultados");
+const clientes = require("../lib/clientes");
+const assinatura = require("../lib/assinatura");
 
 function caminho(req) {
   const u = new URL(req.url, "http://x");
@@ -41,9 +45,15 @@ async function sessaoEmpresa(req) {
 
 function urlMcp(req, slug) { return `${baseUrl(req)}/api/mcp/${slug}`; }
 
+// O dono logado pode ver a prévia do link e da vitrine antes de a loja entrar no ar.
+async function donoDaLoja(req, e) {
+  const s = await auth.sessaoAtual(req);
+  return !!s && s.empresa_id === e.id;
+}
+
 async function contaInfo(req, s) {
   const e = await empresas.porId(s.empresa_id);
-  return { email: s.email, empresa: empresas.publica(e), mcpUrl: urlMcp(req, e.slug), permissoes: conexoes.permissoesDe(e) };
+  return { email: s.email, empresa: empresas.publica(e), mcpUrl: urlMcp(req, e.slug), permissoes: conexoes.permissoesDe(e), assinatura: assinatura.publica(e, s.email) };
 }
 
 async function rotear(req, res) {
@@ -71,7 +81,30 @@ async function rotear(req, res) {
   if ((r = path.match(/^\/c\/([a-z0-9-]+)\/?$/)) && m === "GET") {
     const e = await empresas.porSlug(r[1]);
     if (!e) return convite.paginaNaoEncontrada(res);
-    return convite.pagina(res, baseUrl(req), e);
+    const previa = !assinatura.noAr(e) && (await donoDaLoja(req, e));
+    if (!assinatura.noAr(e) && !previa) return convite.paginaForaDoAr(res, e);
+    return convite.pagina(res, baseUrl(req), e, { previa });
+  }
+  // ---------- Kiwify (aviso de pagamento) ----------
+  if (path === "/api/kiwify/webhook" && m === "POST") {
+    const r2 = await assinatura.receberWebhook(await lerTexto(req, 1_000_000), query.get("signature"));
+    return res.status(r2.status).json(r2.corpo);
+  }
+
+  // ---------- Vitrine (pública) ----------
+  if ((r = path.match(/^\/v\/([a-z0-9-]+)\/?$/)) && m === "GET") {
+    const e = await empresas.porSlug(r[1]);
+    if (!e) return convite.paginaNaoEncontrada(res);
+    const previa = !assinatura.noAr(e) && (await donoDaLoja(req, e));
+    return vitrine.pagina(res, baseUrl(req), e, { previa });
+  }
+  if ((r = path.match(/^\/api\/vitrine\/([a-z0-9-]+)\/(pedido|procura)$/)) && m === "POST") {
+    exigirJson(req);
+    const e = await empresas.porSlug(r[1]);
+    if (!e) throw new ErroHttp(404, "Loja não encontrada.");
+    const corpo = await lerCorpo(req, 50_000);
+    if (r[2] === "procura") return res.status(200).json(await vitrine.registrarProcura(e, corpo));
+    return res.status(201).json(await vitrine.criarPedido(e, corpo));
   }
   if ((r = path.match(/^\/api\/convite\/([a-z0-9-]+)\/qr\.svg$/)) && m === "GET") {
     const e = await empresas.porSlug(r[1]);
@@ -209,6 +242,34 @@ async function rotear(req, res) {
     exigirJson(req);
     const id = await sessaoEmpresa(req);
     return res.status(200).json(await conexoes.desconectar(id, r[1]));
+  }
+
+  // ---------- Resultados e clientes ----------
+  if (path === "/api/resultados" && m === "GET") {
+    const id = await sessaoEmpresa(req);
+    return res.status(200).json(await resultados.resumo(id, query.get("dias")));
+  }
+  if (path === "/api/resultados/ocultar" && m === "POST") {
+    exigirJson(req);
+    const id = await sessaoEmpresa(req);
+    return res.status(200).json(await resultados.ocultarProcura(id, (await lerCorpo(req)).termo));
+  }
+  if (path === "/api/clientes" && m === "GET") {
+    const id = await sessaoEmpresa(req);
+    return res.status(200).json(await clientes.listar(id));
+  }
+  if (path === "/api/clientes/exportar" && m === "GET") {
+    const id = await sessaoEmpresa(req);
+    const e = await empresas.porId(id);
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Disposition", `attachment; filename="clientes-${e.slug}.csv"`);
+    return res.end(await clientes.exportarCsv(id));
+  }
+  if ((r = path.match(/^\/api\/clientes\/(\d+)\/parar-novidades$/)) && m === "POST") {
+    exigirJson(req);
+    const id = await sessaoEmpresa(req);
+    return res.status(200).json(await clientes.pararNovidades(id, r[1]));
   }
 
   // ---------- Pedidos ----------

@@ -267,12 +267,12 @@ function mostrarEntrada() {
 $("#btn-sair").addEventListener("click", async () => { await api("POST", "/api/conta/sair"); mostrarEntrada(); });
 
 // ================= Navegação =================
-const SECOES = ["catalogo", "pedidos", "atividade", "sistema", "assistentes", "empresa"];
+const SECOES = ["resultados", "catalogo", "pedidos", "clientes", "atividade", "sistema", "assistentes", "empresa", "ajuda"];
 function montarTabsMobile() {
   $(".tabs-mobile").innerHTML = $$("#nav-principal .nav-item").map((b) => b.outerHTML).join("");
 }
 function abrirSecao(nome, { empurrar = true } = {}) {
-  if (!SECOES.includes(nome)) nome = "catalogo";
+  if (!SECOES.includes(nome)) nome = "resultados";
   $$("[data-secao]").forEach((b) => (b.dataset.secao === nome ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")));
   $$("[data-pagina]").forEach((s) => {
     const ativa = s.dataset.pagina === nome;
@@ -280,7 +280,7 @@ function abrirSecao(nome, { empurrar = true } = {}) {
     if (ativa) { s.classList.remove("entrar"); void s.offsetWidth; s.classList.add("entrar"); }
   });
   if (empurrar && location.hash !== "#" + nome) history.replaceState(null, "", "#" + nome);
-  const carregar = { catalogo: carregarProdutos, pedidos: carregarPedidos, atividade: carregarAtividade, sistema: carregarSistema, assistentes: carregarAssistentes }[nome];
+  const carregar = { resultados: carregarResultados, clientes: carregarClientes, catalogo: carregarProdutos, pedidos: carregarPedidos, atividade: carregarAtividade, sistema: carregarSistema, assistentes: carregarAssistentes }[nome];
   if (carregar) carregar();
   window.scrollTo({ top: 0 });
 }
@@ -288,7 +288,11 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-secao]");
   if (b) abrirSecao(b.dataset.secao);
 });
-window.addEventListener("hashchange", () => conta && abrirSecao(location.hash.slice(1), { empurrar: false }));
+window.addEventListener("hashchange", () => {
+  if (!conta) return;
+  if (location.hash === "#colocar-no-ar") { history.replaceState(null, "", "#resultados"); abrirSecao("resultados", { empurrar: false }); abrirNoAr(); return; }
+  abrirSecao(location.hash.slice(1), { empurrar: false });
+});
 
 function stat(icone, valor, rotulo, aviso) {
   return `<div class="card stat"><span class="icone${aviso ? " aviso" : ""}">${icone}</span><span class="valor">${esc(valor)}</span><span class="rotulo">${esc(rotulo)}</span></div>`;
@@ -310,8 +314,8 @@ async function carregarProdutos() {
   marcarPendente();
   const ativos = r.produtos.filter((p) => p.ativo);
   $("#stats-catalogo").innerHTML =
-    stat(ICONE.caixa, ativos.filter((p) => p.estoque > 0).length, "Oferecidos no chat") +
-    stat(ICONE.alerta, ativos.filter((p) => p.estoque === 0).length, "Sem estoque", true) +
+    stat(ICONE.caixa, ativos.filter((p) => p.disponivel).length, "Oferecidos aos clientes") +
+    stat(ICONE.alerta, ativos.filter((p) => !p.disponivel).length, "Sem estoque", true) +
     stat(ICONE.plug, ativos.filter((p) => p.origem === "api").length, "Vindos do seu sistema") +
     stat(ICONE.mao, ativos.filter((p) => p.origem === "manual").length, "Cadastrados à mão");
   const pend = integAtual && integAtual.pendente;
@@ -321,7 +325,7 @@ async function carregarProdutos() {
 
 function renderProdutos() {
   const termo = $("#busca-produto").value.trim().toLowerCase();
-  const filtros = { todos: () => true, chat: (p) => p.ativo && p.estoque > 0, sem: (p) => p.ativo && p.estoque === 0, mao: (p) => p.origem === "manual" };
+  const filtros = { todos: () => true, chat: (p) => p.disponivel, sem: (p) => p.ativo && !p.disponivel, servicos: (p) => p.servico, mao: (p) => p.origem === "manual" };
   const lista = produtosCache.filter(filtros[filtroProdutos]).filter((p) => !termo || (p.nome + " " + p.sku + " " + p.categoria).toLowerCase().includes(termo));
   const ativos = produtosCache.filter((p) => p.ativo).length;
   $("#cat-contagem").textContent = `${ativos} ativo${ativos === 1 ? "" : "s"}`;
@@ -338,13 +342,13 @@ function renderProdutos() {
   el.innerHTML = lista.map((p) => `
     <div class="list-row produto${p.ativo ? "" : " inativo"}">
       <div class="principal">
-        <div class="titulo"><span class="nome">${esc(p.nome)}</span><span class="tags">${tag("origem", p.origem)}${!p.ativo ? '<span class="tag tag-neutral">Saiu do seu sistema</span>' : p.estoque === 0 ? '<span class="tag tag-danger">Sem estoque</span>' : ""}</span></div>
-        <div class="apoio">Código ${esc(p.sku)}${p.categoria ? " · " + esc(p.categoria) : ""} · ${p.estoque} em estoque</div>
+        <div class="titulo"><span class="nome">${esc(p.nome)}</span><span class="tags">${tag("origem", p.origem)}${p.servico ? '<span class="tag tag-info">Serviço</span>' : ""}${!p.ativo ? '<span class="tag tag-neutral">Saiu do seu sistema</span>' : !p.disponivel ? '<span class="tag tag-danger">Sem estoque</span>' : ""}</span></div>
+        <div class="apoio">Código ${esc(p.sku)}${p.categoria ? " · " + esc(p.categoria) : ""} · ${p.servico ? "sem controle de estoque" : p.estoque + " em estoque"}</div>
       </div>
       <div class="acoes">${p.origem === "manual"
         ? `<button class="btn btn-ghost btn-sm" type="button" data-editar="${esc(p.sku)}">Editar</button><button class="btn btn-ghost btn-sm" type="button" data-remover="${esc(p.sku)}">Remover</button>`
         : ""}</div>
-      <div class="valor">${esc(p.precoFormatado)}</div>
+      <div class="valor">${esc(p.precoTexto)}</div>
     </div>`).join("");
 }
 $("#busca-produto").addEventListener("input", renderProdutos);
@@ -353,6 +357,15 @@ $("#filtros-produtos").addEventListener("click", (e) => {
   filtroProdutos = b.dataset.filtro; filtrar("filtros-produtos", filtroProdutos); renderProdutos();
 });
 
+function ajustarTipo() {
+  const f = $("#form-produto");
+  const servico = f.tipo.value === "servico";
+  $("#campo-estoque").classList.toggle("oculto", servico);
+  $("#campo-apartir").classList.toggle("oculto", !servico);
+  $$("#prod-tipo .escolha").forEach((l) => { const at = $("input", l).checked; l.className = "btn btn-sm escolha " + (at ? "btn-tonal" : "btn-ghost"); });
+  if (!editandoSku) $("#dlg-produto-titulo").textContent = servico ? "Adicionar serviço" : "Adicionar produto";
+}
+$("#prod-tipo").addEventListener("change", ajustarTipo);
 function abrirProduto(p) {
   const f = $("#form-produto");
   f.reset(); erroForm(f, "");
@@ -360,9 +373,11 @@ function abrirProduto(p) {
   f.sku.readOnly = !!p;
   if (p) {
     f.nome.value = p.nome; f.categoria.value = p.categoria; f.descricao.value = p.descricao;
-    f.preco.value = p.preco.toFixed(2).replace(".", ","); f.estoque.value = p.estoque; f.sku.value = p.sku;
+    f.preco.value = p.preco.toFixed(2).replace(".", ","); f.estoque.value = p.servico ? "" : p.estoque; f.sku.value = p.sku;
+    f.tipo.value = p.tipo; f.aPartir.checked = !!p.precoAPartir;
   }
-  $("#dlg-produto-titulo").textContent = p ? `Editar ${p.nome}` : "Adicionar produto";
+  ajustarTipo();
+  $("#dlg-produto-titulo").textContent = p ? `Editar ${p.nome}` : f.tipo.value === "servico" ? "Adicionar serviço" : "Adicionar produto";
   $("#btn-prod-salvar").textContent = p ? "Salvar alterações" : "Adicionar ao catálogo";
   $("#dlg-produto").showModal();
   f.nome.focus();
@@ -399,7 +414,7 @@ $("#imp-arquivo").addEventListener("change", async (e) => {
   }
   const mudou = r.resumo.novos + r.resumo.atualizados;
   $("#imp-resultado").innerHTML = `<div class="callout" style="margin:0">${ICONE.ok}<div><b>${esc(resumoImp(r))}</b><p>${mudou ? "Confira alguns exemplos abaixo e clique em Importar produtos." : "Todos os produtos do arquivo já estão assim no catálogo."}</p></div></div>
-    ${r.amostra.length ? `<div class="mudancas" style="border:1px solid var(--border);border-radius:12px;margin-top:12px;overflow:hidden">${r.amostra.map((a) => `<div class="mud"><span>${esc(a.nome)} <span class="apoio">${a.sku ? esc(a.sku) : "código novo"} · linha ${a.linha}</span></span><span class="tag ${a.acao === "novo" ? "tag-success" : "tag-warning"}">${a.acao === "novo" ? `Novo · ${esc(a.preco)} · ${a.estoque} em estoque` : `${a.antes ? esc(a.antes.preco) + " → " : ""}${esc(a.preco)} · estoque ${a.antes ? a.antes.estoque + " → " : ""}${a.estoque}`}</span></div>`).join("")}</div>` : ""}`;
+    ${r.amostra.length ? `<div class="mudancas" style="border:1px solid var(--border);border-radius:12px;margin-top:12px;overflow:hidden">${r.amostra.map((a) => `<div class="mud"><span>${esc(a.nome)} <span class="apoio">${a.sku ? esc(a.sku) : "código novo"} · linha ${a.linha}</span></span><span class="tag ${a.acao === "novo" ? "tag-success" : "tag-warning"}">${a.acao === "novo" ? `Novo · ${esc(a.preco)} · ${a.servico ? "serviço" : a.estoque + " em estoque"}` : `${a.antes ? esc(a.antes.preco) + " → " : ""}${esc(a.preco)}${a.servico ? " · serviço" : ` · estoque ${a.antes ? a.antes.estoque + " → " : ""}${a.estoque}`}`}</span></div>`).join("")}</div>` : ""}`;
   $("#imp-aplicar").disabled = !mudou;
 });
 $("#imp-aplicar").addEventListener("click", async (e) => {
@@ -433,14 +448,17 @@ $("#form-produto").addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = e.target;
   const d = dadosForm(f);
+  d.aPartir = f.aPartir.checked;
+  if (d.tipo === "servico") delete d.estoque;
   await ocupado($("#btn-prod-salvar"), async () => {
     const r = editandoSku
-      ? await api("POST", "/api/produtos/" + encodeURIComponent(editandoSku), { nome: d.nome, categoria: d.categoria, descricao: d.descricao, preco: d.preco, estoque: d.estoque })
+      ? await api("POST", "/api/produtos/" + encodeURIComponent(editandoSku), { tipo: d.tipo, nome: d.nome, categoria: d.categoria, descricao: d.descricao, preco: d.preco, estoque: d.estoque, aPartir: d.aPartir })
       : await api("POST", "/api/produtos", d);
     if (!r.ok) return erroForm(f, r.error || "Não foi possível salvar o produto.");
     $("#dlg-produto").close();
     toast(editandoSku ? "Produto atualizado. O assistente já usa o valor novo." : `${r.produto.nome} entrou no catálogo com o código ${r.produto.sku}.`);
     carregarProdutos();
+    if (!$('[data-pagina="resultados"]').classList.contains("oculto")) carregarResultados();
   });
 });
 
@@ -455,7 +473,7 @@ async function carregarPedidos() {
   $("#stats-pedidos").innerHTML =
     stat(ICONE.recibo, abertos.length, "Aguardando confirmação", true) +
     stat(ICONE.dinheiro, BRL(abertos.reduce((s, p) => s + p.total, 0)), "Em pedidos aguardando") +
-    stat(ICONE.chat, r.pedidos.filter((p) => new Date(p.criadoEm).toDateString() === hoje).length, "Feitos pelos assistentes hoje") +
+    stat(ICONE.chat, r.pedidos.filter((p) => new Date(p.criadoEm).toDateString() === hoje).length, "Feitos hoje") +
     stat(ICONE.x, r.pedidos.length - abertos.length, "Cancelados");
   const el = $("#lista-pedidos");
   if (!r.pedidos.length) {
@@ -466,12 +484,12 @@ async function carregarPedidos() {
     <article class="card" style="padding:18px 20px">
       <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
         <div><div style="font-weight:600;font-size:15px;color:var(--foreground);display:flex;gap:8px;align-items:center;flex-wrap:wrap">Pedido ${p.numero} ${tag("pedido", p.status)}</div>
-          <div class="apoio">${quando(p.criadoEm)} · feito pelo ${esc(p.canal)}${p.canceladoEm ? " · cancelado " + quando(p.canceladoEm).toLowerCase() : ""}</div></div>
+          <div class="apoio">${quando(p.criadoEm)} · ${p.canal === "vitrine" ? "feito na vitrine" : "feito pelo " + esc(p.canal)}${p.canceladoEm ? " · cancelado " + quando(p.canceladoEm).toLowerCase() : ""}</div></div>
         <b style="font-size:22px;font-weight:500;letter-spacing:-.02em;color:var(--foreground);font-variant-numeric:tabular-nums">${esc(p.totalFormatado)}</b>
       </div>
-      <div style="display:flex;gap:10px;align-items:center;margin:14px 0 12px">${avatar(p.cliente.nome)}<span><span style="font-weight:500;color:var(--foreground)">${esc(p.cliente.nome)}</span><br><span class="apoio">${esc(p.cliente.telefoneFormatado)}${p.observacao ? " · " + esc(p.observacao) : ""}</span></span></div>
+      <div style="display:flex;gap:10px;align-items:center;margin:14px 0 12px">${avatar(p.cliente.nome)}<span><span style="font-weight:500;color:var(--foreground)">${esc(p.cliente.nome)}</span><br><span class="apoio">${esc(p.cliente.telefoneFormatado)}${p.preferencia ? " · prefere " + esc(p.preferencia) : ""}${p.observacao ? " · " + esc(p.observacao) : ""}</span></span></div>
       <div class="itens"><div class="it cab"><span>Produto</span><span class="q">Qtd.</span><span class="u">Preço</span><span>Subtotal</span></div>
-        ${p.itens.map((i) => `<div class="it"><span>${i.quantidade}× ${esc(i.nome)} <span class="apoio">${esc(i.sku)}</span></span><span class="q">${i.quantidade}</span><span class="u">${BRL(i.preco)}</span><span class="sub">${BRL(i.subtotal)}</span></div>`).join("")}
+        ${p.itens.map((i) => `<div class="it"><span>${i.quantidade}× ${esc(i.nome)} <span class="apoio">${esc(i.sku)}</span></span><span class="q">${i.quantidade}</span><span class="u">${i.a_partir ? "a partir de " : ""}${BRL(i.preco)}</span><span class="sub">${BRL(i.subtotal)}</span></div>`).join("")}
       </div>
       <div class="rodape-form">
         <a class="btn btn-outline btn-sm" href="${esc(p.whatsappCliente)}" target="_blank" rel="noopener">Chamar ${esc(p.cliente.nome.split(" ")[0])} no WhatsApp</a>
@@ -490,6 +508,203 @@ $("#lista-pedidos").addEventListener("click", async (e) => {
   if (!r.ok) return toast(r.error, "erro");
   toast(`Pedido ${n} cancelado.`);
   carregarPedidos();
+});
+
+// ================= Resultados =================
+let periodo = 7;
+function statVar(icone, valor, rotulo, variacao, anterior) {
+  let v = "";
+  if (anterior && variacao != null) {
+    const cor = variacao > 0 ? "success" : variacao < 0 ? "danger" : "neutral";
+    v = `<span class="tag tag-${cor} stat-var">${variacao > 0 ? "+" : ""}${variacao}% vs. ${periodo} dias antes</span>`;
+  }
+  return `<div class="card stat"><span class="icone">${icone}</span><span class="valor">${esc(valor)}</span><span class="rotulo">${esc(rotulo)}</span>${v}</div>`;
+}
+const CANAL_PROCURA = { assistente: "no assistente", vitrine: "na vitrine" };
+async function carregarResultados() {
+  const r = await api("GET", "/api/resultados?dias=" + periodo);
+  if (!r.ok) return;
+  $("#btn-resumo-whats").href = r.linkWhatsApp || "#";
+  $("#btn-resumo-whats").classList.toggle("oculto", !r.linkWhatsApp);
+  $("#stats-resultados").innerHTML =
+    statVar(ICONE.recibo, r.pedidos.quantidade, "Pedidos", r.pedidos.variacao, r.pedidos.anterior) +
+    statVar(ICONE.dinheiro, r.valor.formatado, "Valor em pedidos", r.valor.variacao, r.valor.anteriorCentavos) +
+    statVar(ICONE.mao, r.clientes.novos, "Clientes novos") +
+    statVar(ICONE.sync, r.clientes.voltaram, "Voltaram a comprar");
+  const semNada = !r.pedidos.quantidade && !r.procuras.total;
+  if (semNada) {
+    $("#res-corpo").innerHTML = `<div class="card"><div class="vazio">${ICONE.olho}<h3>Seus resultados aparecem aqui</h3><p>Assim que os clientes buscarem e pedirem, você vê o que vendeu, quem voltou e o que procuraram e você não tem.</p>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${conta.assinatura && !conta.assinatura.noAr ? '<button class="btn btn-primary" type="button" data-colocar-no-ar>Colocar loja no ar</button>' : '<button class="btn btn-primary" type="button" data-secao="assistentes">Divulgar meu link</button>'}<button class="btn btn-outline" type="button" data-secao="catalogo">Revisar o catálogo</button></div></div></div>`;
+    return;
+  }
+  const nao = r.naoAcharam;
+  const cardNao = `<div class="card res-destaque">
+    <div class="card-header">${ICONE.alerta}<h2>Procuraram e você não tem</h2><span class="contador">${nao.length ? nao.reduce((s, x) => s + x.semResultado, 0) + " busca(s) sem resultado" : ""}</span></div>
+    ${nao.length ? `<p class="apoio" style="margin:6px 20px 0">Cada linha é um cliente que saiu sem comprar. Cadastre o que fizer sentido, e o assistente e a vitrine passam a oferecer.</p>
+    <div style="padding:8px 0 4px">${nao.map((x) => `<div class="list-row">
+      <div class="principal"><div class="titulo">“${esc(x.termo)}”</div><div class="apoio">${x.semResultado === 1 ? "1 vez" : x.semResultado + " vezes"} · última ${quando(x.ultima).toLowerCase()} · ${x.canais.map((c) => CANAL_PROCURA[c] || c).join(" e ")}</div></div>
+      <div class="acoes"><button class="btn btn-outline btn-sm" type="button" data-cadastrar-termo="${esc(x.termo)}">Cadastrar produto</button><button class="btn btn-ghost btn-sm" type="button" data-ocultar-termo="${esc(x.termo)}">Não trabalho com isso</button></div>
+    </div>`).join("")}</div>`
+    : `<div class="vazio" style="padding:24px 20px">${ICONE.ok}<h3>Ninguém saiu sem achar o que procurava</h3><p>Nos últimos ${r.dias} dias, toda busca encontrou algo no seu catálogo.</p></div>`}
+    ${r.resolvidas.length ? `<div style="padding:4px 20px 16px"><span class="apoio">Agora você tem: </span>${r.resolvidas.map((x) => `<span class="tag tag-success" style="margin:2px">${esc(x.termo)}</span>`).join("")}</div>` : ""}
+  </div>`;
+  const cardPedidos = `<div class="card">
+    <div class="card-header">${ICONE.recibo}<h2>Mais pedidos</h2><span class="contador">${r.canais.assistente} pelo assistente · ${r.canais.vitrine} pela vitrine</span></div>
+    <div style="padding:8px 0 4px">${r.maisPedidos.length ? r.maisPedidos.map((x, i) => `<div class="list-row"><span class="rank">${i + 1}</span><div class="principal"><div class="titulo">${esc(x.nome)}</div><div class="apoio">Código ${esc(x.codigo)}</div></div><div style="text-align:right"><div class="valor">${x.quantidade} un.</div><div class="apoio">${esc(x.valorFormatado)}</div></div></div>`).join("")
+      : `<div class="vazio" style="padding:24px 20px"><p>Nenhum pedido nos últimos ${r.dias} dias.</p></div>`}</div></div>`;
+  const cardProcurados = `<div class="card">
+    <div class="card-header">${ICONE.olho}<h2>Mais procurados</h2><span class="contador">${r.procuras.total} busca(s)</span></div>
+    <div style="padding:8px 0 4px">${r.maisProcurados.length ? r.maisProcurados.map((x) => `<div class="list-row"><div class="principal"><div class="titulo">${esc(x.termo)}</div><div class="apoio">${x.vezes === 1 ? "1 vez" : x.vezes + " vezes"}</div></div>${x.agoraTem || x.semResultado < x.vezes ? '<span class="tag tag-success">Você tem</span>' : '<span class="tag tag-warning">Não tem</span>'}</div>`).join("")
+      : `<div class="vazio" style="padding:24px 20px"><p>Nenhuma busca nos últimos ${r.dias} dias.</p></div>`}</div></div>`;
+  $("#res-corpo").innerHTML = cardNao + `<div class="res-grid">${cardPedidos}${cardProcurados}</div>`;
+}
+$("#filtros-periodo").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-filtro]");
+  if (!b) return;
+  periodo = Number(b.dataset.filtro);
+  filtrar("filtros-periodo", b.dataset.filtro);
+  carregarResultados();
+});
+$("#res-corpo").addEventListener("click", async (e) => {
+  const cad = e.target.closest("[data-cadastrar-termo]");
+  if (cad) {
+    abrirProduto(null);
+    const t = cad.dataset.cadastrarTermo;
+    $("#form-produto").nome.value = t.charAt(0).toUpperCase() + t.slice(1);
+    return;
+  }
+  const oc = e.target.closest("[data-ocultar-termo]");
+  if (oc) {
+    const r = await api("POST", "/api/resultados/ocultar", { termo: oc.dataset.ocultarTermo });
+    if (!r.ok) return toast(r.error, "erro");
+    toast(`“${oc.dataset.ocultarTermo}” saiu da lista. Se alguém procurar de novo, ele volta.`);
+    carregarResultados();
+  }
+});
+
+// ================= Clientes =================
+let clientesCache = [];
+let filtroClientes = "todos";
+const avisados = new Set();
+const LIMITE_AVISO = 1000;
+function textoAviso() { return $("#aviso-texto").value.trim(); }
+function mensagemPara(c) {
+  const primeiro = String(c.nome || "").trim().split(/\s+/)[0] || "";
+  return textoAviso().replace(/\{nome\}/gi, primeiro) + "\n\nPara não receber mais, responda SAIR.";
+}
+async function carregarClientes() {
+  const r = await api("GET", "/api/clientes");
+  if (!r.ok) return;
+  clientesCache = r.clientes;
+  const s = r.resumo;
+  $("#stats-clientes").innerHTML =
+    stat(ICONE.mao, s.total, "Clientes") +
+    stat(ICONE.chat, s.aceitam, "Aceitam novidades") +
+    stat(ICONE.sync, s.voltaram, "Voltaram a comprar") +
+    stat(ICONE.dinheiro, BRLc(s.ticketMedioCentavos), "Gasto médio por pedido");
+  renderClientes();
+}
+function renderClientes() {
+  const termo = $("#busca-cliente").value.trim().toLowerCase();
+  const filtros = { todos: () => true, aceitam: (c) => c.aceitaNovidades, voltaram: (c) => c.pedidos > 1 };
+  const lista = clientesCache.filter(filtros[filtroClientes]).filter((c) => !termo || (c.nome + " " + c.telefone + " " + c.telefoneFormatado).toLowerCase().includes(termo));
+  const aceitam = clientesCache.filter((c) => c.aceitaNovidades).length;
+  const temTexto = !!textoAviso();
+  $("#aviso-contagem").textContent = aceitam ? `${aceitam} aceitaram` : "";
+  $("#aviso-alcance").textContent = !aceitam
+    ? "Ninguém aceitou receber novidades ainda. A opção aparece para o cliente na hora do pedido."
+    : temTexto ? `${aceitam === 1 ? "1 cliente pode" : aceitam + " clientes podem"} receber. Toque em Avisar em cada um: o WhatsApp abre com a mensagem pronta, e você só envia.`
+      : `Escreva a mensagem para liberar o botão Avisar nos ${aceitam === 1 ? "1 cliente que aceitou" : aceitam + " clientes que aceitaram"}.`;
+  $("#cli-contagem").textContent = clientesCache.length || "";
+  const el = $("#lista-clientes");
+  if (!clientesCache.length) {
+    el.innerHTML = `<div class="vazio">${ICONE.mao}<h3>Nenhum cliente ainda</h3><p>Cada pedido feito no assistente ou na vitrine traz o cliente para cá, com nome e WhatsApp.</p><button class="btn btn-primary" type="button" data-secao="assistentes">Divulgar meu link</button></div>`;
+    return;
+  }
+  if (!lista.length) { el.innerHTML = `<div class="vazio"><p>Nenhum cliente com esse filtro.</p></div>`; return; }
+  el.innerHTML = lista.map((c) => {
+    const acao = c.aceitaNovidades && temTexto
+      ? `<a class="btn ${avisados.has(c.id) ? "btn-outline" : "btn-primary"} btn-sm" data-avisar="${c.id}" target="_blank" rel="noopener" href="https://wa.me/${esc(c.telefone)}?text=${encodeURIComponent(mensagemPara(c))}">${avisados.has(c.id) ? "Avisado" : "Avisar"}</a>`
+      : `<a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="https://wa.me/${esc(c.telefone)}">Chamar no WhatsApp</a>`;
+    return `<div class="list-row">${avatar(c.nome)}
+      <div class="principal"><div class="titulo">${esc(c.nome)} ${c.aceitaNovidades ? '<span class="tag tag-success">Aceita novidades</span>' : '<span class="tag tag-neutral">Não aceitou novidades</span>'}</div>
+        <div class="apoio">${esc(c.telefoneFormatado)} · ${c.pedidos === 1 ? "1 pedido" : c.pedidos + " pedidos"} · ${esc(c.totalFormatado)}${c.ultimoPedido ? " · último " + quando(c.ultimoPedido).toLowerCase() : ""}</div></div>
+      <div class="acoes">${acao}${c.aceitaNovidades ? `<button class="btn btn-ghost btn-sm" type="button" data-parar="${c.id}" data-nome="${esc(c.nome)}">Parar de enviar</button>` : ""}</div>
+    </div>`;
+  }).join("");
+}
+$("#busca-cliente").addEventListener("input", renderClientes);
+$("#filtros-clientes").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-filtro]");
+  if (!b) return;
+  filtroClientes = b.dataset.filtro;
+  filtrar("filtros-clientes", filtroClientes);
+  renderClientes();
+});
+try { $("#aviso-texto").value = localStorage.getItem("pontus.aviso") || ""; } catch (e) { /* */ }
+let timerAviso = null;
+$("#aviso-texto").addEventListener("input", () => {
+  clearTimeout(timerAviso);
+  timerAviso = setTimeout(() => {
+    try { localStorage.setItem("pontus.aviso", $("#aviso-texto").value.slice(0, LIMITE_AVISO)); } catch (e) { /* */ }
+    renderClientes();
+  }, 250);
+});
+$("#lista-clientes").addEventListener("click", async (e) => {
+  const av = e.target.closest("[data-avisar]");
+  if (av) { avisados.add(Number(av.dataset.avisar)); setTimeout(renderClientes, 300); return; }
+  const b = e.target.closest("[data-parar]");
+  if (!b) return;
+  const sim = await confirmar({ titulo: `Parar de enviar novidades para ${b.dataset.nome}?`, texto: "Use quando o cliente pedir para não receber mais. Ele continua na lista de clientes, sem o botão Avisar. Só ele pode aceitar de novo, num próximo pedido.", acao: "Parar de enviar" });
+  if (!sim) return;
+  const r = await api("POST", `/api/clientes/${b.dataset.parar}/parar-novidades`);
+  if (!r.ok) return toast(r.error, "erro");
+  toast(`${b.dataset.nome} não recebe mais novidades.`);
+  carregarClientes();
+});
+
+// ================= Ajuda =================
+const normAjuda = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+function irAjuda(grupo) {
+  const el = $("#ajuda-" + grupo);
+  if (!el) return;
+  const reduzido = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setTimeout(() => el.scrollIntoView({ behavior: reduzido ? "auto" : "smooth", block: "start" }), 60);
+}
+$("#busca-ajuda").addEventListener("input", (e) => {
+  const termos = normAjuda(e.target.value).split(/\s+/).filter((t) => t.length > 1);
+  let total = 0;
+  $$(".ajuda-grupo").forEach((g) => {
+    let n = 0;
+    $$(".ajuda-item", g).forEach((d) => {
+      const ok = !termos.length || termos.every((t) => normAjuda(d.textContent).includes(t));
+      d.classList.toggle("oculto", !ok);
+      d.open = !!termos.length && ok;
+      if (ok) n++;
+    });
+    g.classList.toggle("oculto", !n);
+    total += n;
+  });
+  $("#ajuda-nada").classList.toggle("oculto", total > 0);
+});
+$("#ajuda-assuntos").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-assunto]");
+  if (!b) return;
+  if ($("#busca-ajuda").value) { $("#busca-ajuda").value = ""; $("#busca-ajuda").dispatchEvent(new Event("input")); }
+  irAjuda(b.dataset.assunto);
+});
+// "Ver mais na Ajuda" nas faixas "Como funciona" das telas.
+const AJUDA_DE = { resultados: "resultados", catalogo: "catalogo", pedidos: "pedidos", clientes: "clientes" };
+$$(".callout.como-funciona[data-ajuda]").forEach((box) => {
+  const g = AJUDA_DE[box.dataset.ajuda];
+  const alvo = box.querySelector(":scope > div");
+  if (g && alvo) alvo.insertAdjacentHTML("beforeend", `<button class="btn btn-link btn-sm ajuda-mais" type="button" data-ir-ajuda="${g}">Ver mais na Ajuda</button>`);
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-ir-ajuda]");
+  if (!b) return;
+  abrirSecao("ajuda");
+  irAjuda(b.dataset.irAjuda);
 });
 
 // ================= Atividade =================
@@ -721,6 +936,7 @@ $("#form-integ").addEventListener("submit", (e) => {
 function mostrarConvite(c) {
   $("#convite-link").textContent = c.link;
   $("#convite-abrir").href = c.link;
+  $("#convite-vitrine").href = c.vitrineUrl;
   $("#convite-qr").src = c.qrUrl;
   $("#convite-baixar-qr").href = c.qrUrl + "?baixar=1";
   const t = $("#convite-pergunta");
@@ -811,6 +1027,88 @@ $("#form-empresa").addEventListener("submit", async (e) => {
   });
 });
 
+// ================= Assinatura (Kiwify) =================
+const dataBR = (iso) => new Date(iso).toLocaleDateString("pt-BR");
+function mostrarAssinatura() {
+  const a = conta && conta.assinatura;
+  const faixa = $("#faixa-assinatura"), card = $("#card-assinatura");
+  if (!a || !a.cobrancaLigada) { faixa.classList.add("oculto"); card.classList.add("oculto"); return; }
+  const assinar = (rot) => `<a class="btn btn-primary" href="${esc(a.checkoutUrl)}" target="_blank" rel="noopener" data-assinar>${rot}</a>`;
+  const jaPaguei = `<button class="btn btn-outline" type="button" data-atualizar-assinatura>Já paguei, atualizar</button>`;
+  let aviso = null;
+  if (a.status === "pendente") aviso = null; // ainda montando a loja: o passo é "Colocar loja no ar", no topo
+  else if (!a.noAr) aviso = { cls: " perigo", titulo: "Sua loja saiu do ar para os clientes", texto: "A assinatura não está em dia. Seus dados continuam aqui. Assim que o pagamento for aprovado, a loja volta ao ar sozinha.", acoes: assinar("Assinar de novo") + jaPaguei };
+  else if (a.emTolerancia) aviso = { cls: " atencao", titulo: "O pagamento da assinatura não passou", texto: `A Kiwify vai tentar cobrar de novo. Se não for aprovado, a loja sai do ar em ${dataBR(a.foraDoArEm)}. Confira o cartão na sua conta da Kiwify.`, acoes: jaPaguei };
+  else if (a.status === "cancelada" && a.ate) aviso = { cls: " atencao", titulo: `Assinatura cancelada. A loja fica no ar até ${dataBR(a.ate)}`, texto: "Depois disso, o assistente, o link e a vitrine param de vender. O painel continua aberto.", acoes: assinar("Assinar de novo") };
+  faixa.classList.toggle("oculto", !aviso);
+  if (aviso) faixa.innerHTML = `<div class="callout faixa-assinatura${aviso.cls}">${ICONE.alerta}<div><b>${esc(aviso.titulo)}</b><p>${esc(aviso.texto)}</p><div class="acoes">${aviso.acoes}</div></div></div>`;
+
+  const TAG = { cortesia: ["success", "Cortesia · grátis"], pendente: ["neutral", "Ainda não está no ar"], ativa: ["success", "Ativa"], atrasada: ["warning", "Pagamento atrasado"], cancelada: ["neutral", "Cancelada"] };
+  const [cor, rot] = TAG[a.status] || ["neutral", a.status];
+  let texto = "";
+  if (a.status === "cortesia") texto = "Sua empresa entrou no piloto do Pontus e não paga mensalidade.";
+  else if (a.status === "pendente") texto = `A loja ainda não está no ar. Monte e teste tudo à vontade; quando estiver pronto, coloque no ar por ${a.preco} por mês (cartão, Pix ou boleto, sem fidelidade).`;
+  else if (a.status === "ativa") texto = `${a.preco} por mês. Em dia até ${dataBR(a.ate)}; a renovação é automática.`;
+  else if (a.status === "atrasada") texto = a.noAr ? `A loja sai do ar em ${dataBR(a.foraDoArEm || a.ate)} se o pagamento não for aprovado.` : "A loja está fora do ar até o pagamento ser aprovado.";
+  else if (a.status === "cancelada") texto = a.noAr ? `A loja fica no ar até ${dataBR(a.ate)}.` : "A loja está fora do ar. Assine de novo para voltar a vender.";
+  const emDia = a.status === "cortesia" || (a.status === "ativa" && a.noAr && !a.emTolerancia);
+  const botoes = emDia ? "" : a.status === "pendente" ? `<button class="btn btn-primary" type="button" data-colocar-no-ar>Colocar loja no ar</button>` + jaPaguei
+    : (a.status === "cancelada" || !a.noAr ? assinar("Assinar de novo") : "") + jaPaguei;
+  const nota = $("#convite-fora-do-ar");
+  if (nota) nota.classList.toggle("oculto", a.noAr);
+  const st = $("#status-loja");
+  st.classList.remove("oculto");
+  st.innerHTML = a.noAr
+    ? `<span class="status-loja no-ar" title="Seus clientes já podem comprar"><span class="ponto" aria-hidden="true"></span>Loja no ar</span>`
+    : `<span class="status-loja fora" aria-hidden="true"><span class="ponto"></span><span class="rot-fora">Fora do ar</span></span><button class="btn btn-primary btn-sm" type="button" data-colocar-no-ar>${a.status === "pendente" ? "Colocar loja no ar" : "Voltar ao ar"}</button>`;
+  card.classList.remove("oculto");
+  card.innerHTML = `<div class="card-header">${ICONE.recibo}<h2>Assinatura do Pontus</h2><span class="tag tag-${cor}">${esc(rot)}</span></div>
+    <div class="card-body"><p class="apoio" style="margin:0 0 ${botoes ? "14px" : "0"}">${esc(texto)}${a.status !== "cortesia" ? " Recibos, cartão e cancelamento ficam na sua conta da Kiwify." : ""}</p>${botoes ? `<div class="acoes-assinatura">${botoes}</div>` : ""}</div>`;
+}
+
+async function abrirNoAr() {
+  const a = conta && conta.assinatura;
+  if (!a || !a.cobrancaLigada || a.noAr) return;
+  const e = conta.empresa;
+  const r = await api("GET", "/api/produtos");
+  const oferecidos = r.ok ? r.produtos.filter((p) => p.disponivel).length : 0;
+  const ok = (feito, titulo, apoio, acao) => `<div class="check-item${feito ? " feito" : ""}"><span class="marca-check" aria-hidden="true">${feito ? "✓" : "!"}</span><div><b>${esc(titulo)}</b><span class="apoio">${esc(apoio)}</span></div>${acao || ""}</div>`;
+  const temDados = !!(e.horario || e.entrega || e.pagamento);
+  $("#no-ar-lista").innerHTML =
+    ok(oferecidos > 0, oferecidos ? `Catálogo com ${oferecidos} ${oferecidos === 1 ? "item oferecido" : "itens oferecidos"}` : "Catálogo vazio", oferecidos ? "É o que os clientes vão ver." : "Cadastre pelo menos um produto ou serviço antes de colocar no ar.", oferecidos ? "" : `<button class="btn btn-outline btn-sm" type="button" data-secao="catalogo" data-fechar-no-ar>Cadastrar</button>`) +
+    ok(true, `Pedidos chegam no WhatsApp ${e.whatsapp}`, "Confira se é o número certo.") +
+    ok(temDados, temDados ? "Horário, entrega e pagamento preenchidos" : "Horário, entrega e pagamento", temDados ? "O assistente responde com essas informações." : "Recomendado: o cliente costuma perguntar.", temDados ? "" : `<button class="btn btn-ghost btn-sm" type="button" data-secao="empresa" data-fechar-no-ar>Preencher</button>`);
+  $("#no-ar-previa").href = "/v/" + e.slug;
+  const pagar = $("#no-ar-pagar");
+  pagar.href = a.checkoutUrl;
+  pagar.classList.toggle("desativado", !oferecidos);
+  pagar.setAttribute("aria-disabled", String(!oferecidos));
+  $("#dlg-no-ar-titulo").textContent = a.status === "pendente" ? "Colocar a loja no ar" : "Voltar a loja ao ar";
+  $("#dlg-no-ar").showModal();
+}
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-colocar-no-ar]")) { e.preventDefault(); abrirNoAr(); return; }
+  if (e.target.closest("[data-fechar-no-ar]")) $("#dlg-no-ar").close();
+  const pagar = e.target.closest("#no-ar-pagar");
+  if (pagar && pagar.classList.contains("desativado")) { e.preventDefault(); toast("Cadastre pelo menos um produto ou serviço antes de colocar a loja no ar.", "erro"); return; }
+  if (pagar) setTimeout(() => $("#dlg-no-ar").close(), 300);
+});
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-atualizar-assinatura]");
+  if (!b) return;
+  const r = await api("GET", "/api/conta");
+  if (!r.ok) return;
+  const antes = conta.assinatura && conta.assinatura.noAr;
+  conta = r; mostrarAssinatura();
+  toast(r.assinatura.noAr && !antes ? "Pagamento confirmado. Sua loja está no ar." : r.assinatura.noAr ? "Sua assinatura está em dia." : "Ainda não recebemos a confirmação da Kiwify. Pix e cartão costumam levar poucos minutos; boleto, até 3 dias úteis.", r.assinatura.noAr ? undefined : "erro");
+});
+// Ao voltar do checkout (outra aba), confere a assinatura de novo.
+document.addEventListener("visibilitychange", async () => {
+  if (document.hidden || !conta || !conta.assinatura || conta.assinatura.noAr || !conta.assinatura.cobrancaLigada) return;
+  const r = await api("GET", "/api/conta");
+  if (r.ok) { const virou = r.assinatura.noAr; conta = r; mostrarAssinatura(); if (virou) toast("Pagamento confirmado. Sua loja está no ar."); }
+});
+
 // ================= Início =================
 async function iniciar() {
   const r = await api("GET", "/api/conta");
@@ -826,7 +1124,11 @@ async function iniciar() {
   montarTabsMobile();
   aplicarAjudas();
   preencherEmpresa();
-  abrirSecao(location.hash.slice(1) || "catalogo", { empurrar: false });
+  mostrarAssinatura();
+  const pediuNoAr = location.hash === "#colocar-no-ar";
+  if (pediuNoAr) history.replaceState(null, "", location.pathname + "#resultados");
+  abrirSecao(pediuNoAr ? "resultados" : location.hash.slice(1) || "resultados", { empurrar: false });
+  if (pediuNoAr) abrirNoAr();
   carregarPedidos();
   api("GET", "/api/integracao").then((x) => { if (x.ok) { integAtual = x.integracao; marcarPendente(); } });
   clearInterval(timerPedidos);
