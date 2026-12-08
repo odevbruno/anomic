@@ -31,7 +31,9 @@ test("página pública mostra o endereço do conector, os assistentes e o QR", a
   const r = await fetch(`${s.base}/c/brular-construcoes`);
   assert.equal(r.status, 200);
   const h = await r.text();
-  assert.match(h, /Compre na Brular Construções/);
+  assert.match(h, /<h1>Brular Construções<\/h1>/);
+  assert.match(h, /Abrir no Muse/);
+  assert.match(h, /chatgpt\.com\/\?q=/);
   assert.match(h, /\/api\/mcp\/brular-construcoes/);
   assert.match(h, /https:\/\/muse\.ai\/\?prompt=/);
   assert.match(h, /<svg[^>]*viewBox/);
@@ -52,7 +54,7 @@ test("pergunta personalizada vai para os links, fica registrada e pode voltar ao
   assert.equal(r.json.personalizada, true);
   assert.match(r.json.agentes[1].url, /Quero%20or%C3%A7ar%20cimento/);
   const h = await (await fetch(`${s.base}/c/brular-construcoes`)).text();
-  assert.match(h, /Quero orçar cimento e areia/);
+  assert.match(h, /Quero%20or%C3%A7ar%20cimento/);
   const at = await c.get("/api/atividade?categoria=conexoes");
   assert.ok(at.json.feito.some((a) => /pergunta inicial/.test(a.acao)));
   r = await c.post("/api/convite", { pergunta: "x".repeat(601) });

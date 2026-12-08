@@ -427,34 +427,31 @@ section[data-pagina] > .page-header { margin-bottom: 4px !important; }
 #lista-pedidos > .card + .card { margin-top: 0; }
 
 /* ---------- Link de convite (/c/<slug>) ---------- */
-.convite { max-width: 620px; margin: 0 auto; padding: 20px 16px 48px; display: flex; flex-direction: column; gap: 16px; }
-.convite-topo { display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 8px; }
-.convite-corpo { padding: 32px; display: flex; flex-direction: column; gap: 28px; }
-.convite h1 { font-size: 30px; font-weight: 500; line-height: 1.12; letter-spacing: -0.03em; margin: 0; }
-.convite .apoio-grande { font-size: 15px; color: var(--muted-foreground); margin: -16px 0 0; max-width: 60ch; }
-.passo-convite { display: grid; grid-template-columns: 28px 1fr; gap: 14px; }
-.passo-convite .num { width: 28px; height: 28px; border-radius: 999px; background: var(--primary-soft); color: var(--primary-soft-foreground); display: grid; place-items: center; font-size: 13px; font-weight: 600; }
-.passo-texto { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.passo-texto h2 { font-size: 15px; font-weight: 600; margin: 3px 0 0; }
-.passo-texto .apoio { margin: -4px 0 0; }
-.pergunta { overflow-wrap: anywhere; margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--muted); color: var(--body); font-size: 13.5px; line-height: 1.5; }
-.agentes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-.agente { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--card); color: var(--foreground); text-decoration: none; font-size: 14px; font-weight: 500; transition: border-color .15s cubic-bezier(.4,0,.2,1), background .15s cubic-bezier(.4,0,.2,1); }
-.agente:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-soft-foreground); }
-.agente:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-.agente span { flex: 1; }
-.agente small { display: none; }
-.agente svg { width: 16px; height: 16px; color: var(--muted-foreground); flex: none; }
-.qr-convite { display: flex; align-items: center; gap: 16px; padding-top: 20px; border-top: 1px solid var(--border); }
-.qr-convite .qr, .qr-painel .qr { width: 112px; height: 112px; flex: none; padding: 6px; background: #ffffff; border-radius: 12px; border: 1px solid var(--border); } /* QR fica sempre em fundo branco para a câmera ler */
+.convite { max-width: 520px; min-height: 100vh; margin: 0 auto; padding: 20px 20px 40px; display: flex; flex-direction: column; gap: 28px; }
+.convite-topo { display: flex; align-items: center; justify-content: space-between; }
+.convite-heroi { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; padding: 32px 0 8px; }
+.convite-heroi h1 { font-size: 48px; font-weight: 500; line-height: 1.08; letter-spacing: -0.035em; margin: 0; color: var(--foreground); overflow-wrap: anywhere; }
+.convite-heroi > p { font-size: 17px; color: var(--muted-foreground); margin: 0 0 14px; max-width: 34ch; }
+.convite-cta { height: 52px; padding: 0 28px; font-size: 16px; width: 100%; max-width: 340px; }
+.convite-cta svg { width: 18px; height: 18px; }
+.convite-outros { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 6px; margin-top: 18px; }
+.convite-outros a { font-size: 13px; color: var(--foreground); text-decoration: none; padding: 6px 12px; border-radius: 999px; background: var(--secondary); transition: background .15s cubic-bezier(.4,0,.2,1); }
+.convite-outros a:hover { background: var(--accent); color: var(--foreground); }
+.convite-outros a:focus-visible, .convite-ajuda summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.convite-ajuda { border-top: 1px solid var(--border); padding-top: 16px; }
+.convite-ajuda summary { cursor: pointer; font-size: 13.5px; color: var(--muted-foreground); list-style: none; text-align: center; border-radius: 8px; }
+.convite-ajuda summary::-webkit-details-marker { display: none; }
+.convite-ajuda summary::after { content: " ›"; }
+.convite-ajuda[open] summary::after { content: " ⌄"; }
+.convite-ajuda > div { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.convite-ajuda p { margin: 0; }
+.qr-convite { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.qr-convite .qr, .qr-painel .qr { width: 96px; height: 96px; flex: none; padding: 6px; background: #ffffff; border-radius: 12px; border: 1px solid var(--border); } /* QR fica sempre em fundo branco para a câmera ler */
 .qr svg, .qr img { width: 100%; height: 100%; display: block; }
-.qr-convite .apoio { margin: 0; max-width: 32ch; }
-.convite-rodape { text-align: center; margin: 0; }
+.qr-convite .apoio { margin: 0; max-width: 22ch; }
 @media (max-width: 640px) {
-  .convite-corpo { padding: 22px; gap: 24px; }
-  .convite h1 { font-size: 24px; }
+  .convite-heroi h1 { font-size: 36px; }
   .qr-convite { display: none; }
-  .agentes { grid-template-columns: 1fr; }
 }
 /* Painel: cartão do link de convite */
 .qr-painel { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: start; }
