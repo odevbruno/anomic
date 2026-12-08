@@ -68,7 +68,7 @@ PONTUS_PERMITIR_REDE_LOCAL=1 npm run dev
    receber de verdade), e-mail e senha quaisquer.
 2. **Catálogo manual.** Aba *Catálogo* → adicione `Vela aromática lavanda`,
    preço `29,90`, estoque `8`. Tente preço `abc` e veja o erro.
-3. **Conectar o sistema.** Aba *Meu sistema*:
+3. **Conectar o sistema.** *(Oculto no painel: a tela mostra "Em breve, previsto para 2027". Para ligar de novo, mude `SISTEMA_EM_BREVE` para `false` em `painel.js`. A API e os testes seguem funcionando.)* Aba *Meu sistema*:
 
    | Campo | Valor |
    |---|---|

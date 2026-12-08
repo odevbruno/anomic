@@ -512,14 +512,19 @@ $("#btn-baixar-registro").addEventListener("click", async () => {
 });
 
 // ================= Meu sistema =================
+// A conexão com o sistema da empresa está prevista para 2027. O código segue
+// no repositório, mas a tela só mostra o aviso. Para reativar: false.
+const SISTEMA_EM_BREVE = true;
 function opcao({ titulo, ajuda, ligado, chave, travado, grupo }) {
   return `<div class="linha-opcao"><div class="texto"><div class="titulo-opcao">${esc(titulo)}</div><div class="apoio">${esc(ajuda)}</div></div><button class="sw" type="button" role="switch" aria-checked="${ligado ? "true" : "false"}" aria-label="${esc(titulo)}"${travado ? " disabled" : ` data-grupo="${grupo}" data-chave="${chave}"`}></button></div>`;
 }
 function marcarPendente() {
+  if (SISTEMA_EM_BREVE) { $$("[data-contador-sistema]").forEach((c) => c.classList.add("oculto")); return; }
   const tem = !!(integAtual && integAtual.pendente);
   $$("[data-contador-sistema]").forEach((c) => c.classList.toggle("oculto", !tem));
 }
 async function carregarSistema() {
+  if (SISTEMA_EM_BREVE) { $$("section[data-pagina=sistema] > *").forEach((el) => { if (!el.classList.contains("page-header") && el.id !== "sistema-em-breve") el.classList.add("oculto"); }); return; }
   const r = await api("GET", "/api/integracao");
   if (!r.ok) return;
   const i = integAtual = r.integracao;
