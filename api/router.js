@@ -11,6 +11,9 @@ const pedidos = require("../lib/pedidos");
 const oauth = require("../lib/oauth");
 const mcp = require("../lib/mcp");
 const seed = require("../lib/seed");
+const atividade = require("../lib/atividade");
+const conexoes = require("../lib/conexoes");
+const convite = require("../lib/convite");
 
 function caminho(req) {
   const u = new URL(req.url, "http://x");
@@ -40,7 +43,7 @@ function urlMcp(req, slug) { return `${baseUrl(req)}/api/mcp/${slug}`; }
 
 async function contaInfo(req, s) {
   const e = await empresas.porId(s.empresa_id);
-  return { email: s.email, empresa: empresas.publica(e), mcpUrl: urlMcp(req, e.slug) };
+  return { email: s.email, empresa: empresas.publica(e), mcpUrl: urlMcp(req, e.slug), permissoes: conexoes.permissoesDe(e) };
 }
 
 async function rotear(req, res) {
@@ -64,11 +67,32 @@ async function rotear(req, res) {
     return oauth.rotear(req, res, path, query);
   }
 
+  // ---------- Link de convite (público) ----------
+  if ((r = path.match(/^\/c\/([a-z0-9-]+)\/?$/)) && m === "GET") {
+    const e = await empresas.porSlug(r[1]);
+    if (!e) return convite.paginaNaoEncontrada(res);
+    return convite.pagina(res, baseUrl(req), e);
+  }
+  if ((r = path.match(/^\/api\/convite\/([a-z0-9-]+)\/qr\.svg$/)) && m === "GET") {
+    const e = await empresas.porSlug(r[1]);
+    if (!e) throw new ErroHttp(404, "Loja não encontrada.");
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "image/svg+xml");
+    if (query.get("baixar") === "1") res.setHeader("Content-Disposition", `attachment; filename="qr-${e.slug}.svg"`);
+    return res.end(await convite.qrSvg(`${baseUrl(req)}/c/${e.slug}`));
+  }
+
   // ---------- Conta ----------
   if (path === "/api/conta/cadastrar" && m === "POST") {
     exigirJson(req);
     const e = await empresas.cadastrar(req, res, await lerCorpo(req));
     return res.status(201).json({ empresa: e, mcpUrl: urlMcp(req, e.slug) });
+  }
+  if (path === "/api/conta/verificar" && m === "POST") {
+    exigirJson(req);
+    const email = auth.validarEmail((await lerCorpo(req)).email);
+    const u = await db.one("SELECT 1 FROM usuarios WHERE email = $1", [email]);
+    return res.status(200).json({ existe: !!u });
   }
   if (path === "/api/conta/entrar" && m === "POST") {
     exigirJson(req);
@@ -123,13 +147,53 @@ async function rotear(req, res) {
   if (path === "/api/integracao/sincronizar" && m === "POST") {
     exigirJson(req);
     const id = await sessaoEmpresa(req);
-    const out = await integracao.sincronizar(id);
+    const out = await integracao.preparar(id, "manual");
     return res.status(out.ok ? 200 : 422).json(out);
+  }
+  if ((r = path.match(/^\/api\/integracao\/(aprovar|recusar)$/)) && m === "POST") {
+    exigirJson(req);
+    const id = await sessaoEmpresa(req);
+    const out = await integracao.resolver(id, (await lerCorpo(req)).id, r[1] === "aprovar");
+    return res.status(out.ok ? 200 : 422).json(out);
+  }
+  if (path === "/api/integracao/preferencias" && m === "POST") {
+    exigirJson(req);
+    const id = await sessaoEmpresa(req);
+    return res.status(200).json({ integracao: await integracao.preferencias(id, await lerCorpo(req)) });
   }
   if (path === "/api/cron/sincronizar") {
     const segredo = process.env.CRON_SECRET;
     if (!segredo || req.headers.authorization !== `Bearer ${segredo}`) throw new ErroHttp(401, "Não autorizado.");
     return res.status(200).json(await integracao.sincronizarTodas());
+  }
+
+  // ---------- Atividade ----------
+  if (path === "/api/atividade" && m === "GET") {
+    const id = await sessaoEmpresa(req);
+    return res.status(200).json({ previsto: await atividade.previsto(id), feito: await atividade.listar(id, { categoria: query.get("categoria") }) });
+  }
+
+  // ---------- Assistentes de IA ----------
+  if (path === "/api/assistentes" && m === "GET") {
+    const id = await sessaoEmpresa(req);
+    const e = await empresas.porId(id);
+    return res.status(200).json({ mcpUrl: urlMcp(req, e.slug), permissoes: conexoes.permissoesDe(e), conexoes: await conexoes.listar(id) });
+  }
+  if (path === "/api/convite") {
+    exigirJson(req);
+    const id = await sessaoEmpresa(req);
+    if (m === "POST") await convite.salvarPergunta(id, await lerCorpo(req));
+    return res.status(200).json(convite.dados(baseUrl(req), await empresas.porId(id)));
+  }
+  if (path === "/api/assistentes/permissoes" && m === "POST") {
+    exigirJson(req);
+    const id = await sessaoEmpresa(req);
+    return res.status(200).json({ permissoes: await conexoes.salvarPermissoes(id, await lerCorpo(req)) });
+  }
+  if ((r = path.match(/^\/api\/assistentes\/(\d+)\/desconectar$/)) && m === "POST") {
+    exigirJson(req);
+    const id = await sessaoEmpresa(req);
+    return res.status(200).json(await conexoes.desconectar(id, r[1]));
   }
 
   // ---------- Pedidos ----------

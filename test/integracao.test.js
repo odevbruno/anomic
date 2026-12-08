@@ -66,45 +66,100 @@ test("API com item inválido: sincronização inteira é recusada, catálogo int
   assert.equal(st.json.integracao.ultimoStatus, "erro");
 });
 
-test("sincronização válida importa todas as páginas; chave não é exposta", async () => {
-  await c.post("/api/integracao", cfg());
+test("sincronizar mostra a prévia e só aplica depois de aprovar; chave não é exposta", async () => {
+  await c.post("/api/integracao", cfg({ nomeSistema: "Gestor Fácil" }));
   const st = await c.get("/api/integracao");
   assert.equal(st.json.integracao.chaveFinal, "••••-123");
   assert.doesNotMatch(JSON.stringify(st.json), /chave-exemplo/);
   const r = await c.post("/api/integracao/sincronizar");
   assert.equal(r.status, 200, JSON.stringify(r.json));
-  assert.equal(r.json.novos, 5);
+  assert.equal(r.json.pendente.mudancas.novos.length, 5);
+  assert.equal((await c.get("/api/produtos")).json.produtos.length, 1, "nada aplicado antes da aprovação");
+  const pend = (await c.get("/api/integracao")).json.integracao.pendente;
+  assert.equal(pend.id, r.json.pendente.id);
+  const ap = await c.post("/api/integracao/aprovar", { id: pend.id });
+  assert.equal(ap.status, 200, JSON.stringify(ap.json));
   const lista = (await c.get("/api/produtos")).json.produtos;
   assert.equal(lista.length, 6);
   const panela = lista.find((p) => p.sku === "AUR-001");
   assert.equal(panela.origem, "api");
   assert.equal(panela.estoque, 6);
   assert.equal(panela.categoria, "Cozinha");
+  assert.equal((await c.post("/api/integracao/aprovar", { id: pend.id })).status, 409, "a mesma prévia não aplica duas vezes");
+  const ativ = (await c.get("/api/atividade")).json.feito.map((a) => a.acao);
+  assert.ok(ativ.includes("aprovou a sincronização com o Gestor Fácil"), ativ.join(" | "));
+  assert.ok(ativ.includes("pediu para atualizar o catálogo"));
 });
 
-test("ressincronizar aplica preço/estoque novos e desativa o que sumiu; manual intacto", async () => {
+test("nova prévia mostra preço, estoque e o que sai; aprovar aplica e desativa; manual intacto", async () => {
   await alterarErp({ codigo: "AUR-002", preco_venda: "99,90", disponivel: 3 });
   await alterarErp({ remover: "AUR-004" });
   const r = await c.post("/api/integracao/sincronizar");
-  assert.equal(r.json.ok, true);
-  assert.equal(r.json.atualizados, 4);
-  assert.equal(r.json.desativados, 1);
+  const m = r.json.pendente.mudancas;
+  assert.deepEqual(m.precos.map((x) => [x.sku, x.de, x.para]), [["AUR-002", 8990, 9990]]);
+  assert.deepEqual(m.estoque.map((x) => [x.sku, x.de, x.para]), [["AUR-002", 15, 3]]);
+  assert.deepEqual(m.saem.map((x) => x.sku), ["AUR-004"]);
+  assert.equal(m.novos.length, 0);
+  await c.post("/api/integracao/aprovar", { id: r.json.pendente.id });
   const todos = (await c.get("/api/produtos?inativos=1")).json.produtos;
   const garrafa = todos.find((p) => p.sku === "AUR-002");
   assert.equal(garrafa.precoCentavos, 9990);
   assert.equal(garrafa.estoque, 3);
   assert.equal(todos.find((p) => p.sku === "AUR-004").ativo, false);
   assert.equal(todos.find((p) => p.nome === "Vela aromática").origem, "manual");
-  // produto da API não pode ser editado à mão
   assert.equal((await c.post("/api/produtos/AUR-001", { preco: 1 })).status, 409);
   await alterarErp({ reset: true });
+});
+
+test("recusar mantém o catálogo; sem mudança não cria prévia", async () => {
+  const r = await c.post("/api/integracao/sincronizar");
+  assert.ok(r.json.pendente, JSON.stringify(r.json));
+  const rec = await c.post("/api/integracao/recusar", { id: r.json.pendente.id });
+  assert.equal(rec.json.ok, true);
+  assert.equal((await c.get("/api/produtos")).json.produtos.find((p) => p.sku === "AUR-002").precoCentavos, 9990);
+  assert.equal((await c.get("/api/integracao")).json.integracao.pendente, null);
+  // aprova o reset para voltar ao estado da API e confere "nada mudou"
+  const r2 = await c.post("/api/integracao/sincronizar");
+  await c.post("/api/integracao/aprovar", { id: r2.json.pendente.id });
+  const r3 = await c.post("/api/integracao/sincronizar");
+  assert.equal(r3.json.nadaMudou, true, JSON.stringify(r3.json));
+});
+
+test("automática aplica sozinha só estoque; preço novo pede aprovação; dá para pular a próxima", async () => {
+  process.env.CRON_SECRET = "segredo-cron";
+  const cron = () => fetch(s.base + "/api/cron/sincronizar", { headers: { authorization: "Bearer segredo-cron" } }).then((x) => x.json());
+  await alterarErp({ codigo: "AUR-003", disponivel: 2 });
+  let out = await cron();
+  assert.equal(out.resultados[0].aplicadoSozinho, true, JSON.stringify(out));
+  assert.equal((await c.get("/api/produtos")).json.produtos.find((p) => p.sku === "AUR-003").estoque, 2);
+  await alterarErp({ codigo: "AUR-003", preco_venda: "149,00" });
+  out = await cron();
+  assert.ok(out.resultados[0].pendente, JSON.stringify(out));
+  assert.equal((await c.get("/api/produtos")).json.produtos.find((p) => p.sku === "AUR-003").precoCentavos, 15900);
+  await c.post("/api/integracao/preferencias", { pularProxima: true });
+  const prev = (await c.get("/api/atividade")).json.previsto;
+  assert.equal(prev[0].pulada, true);
+  out = await cron();
+  assert.equal(out.resultados[0].pulada, true);
+  assert.equal((await c.get("/api/integracao")).json.integracao.preferencias.pularProxima, false);
+  await c.post("/api/integracao/preferencias", { syncAutomatico: false });
+  out = await cron();
+  assert.equal(out.resultados.length, 0);
+  await alterarErp({ reset: true });
+});
+
+test("alcance: desligar categorias deixa de ler a categoria", async () => {
+  await c.post("/api/integracao/preferencias", { importarCategoria: false });
+  const t = await c.post("/api/integracao/testar", cfg());
+  assert.equal(t.json.amostra[0].categoria, "");
+  await c.post("/api/integracao/preferencias", { importarCategoria: true });
 });
 
 test("API respondendo lista vazia não apaga o catálogo", async () => {
   await c.post("/api/integracao", cfg({ caminho: "/v2/produtos-com-erro", paginaParam: "", listaEm: "nada" }));
   const r = await c.post("/api/integracao/sincronizar");
   assert.equal(r.json.ok, false);
-  assert.equal((await c.get("/api/produtos")).json.produtos.length, 5); // 4 ativos da API + manual
+  assert.equal((await c.get("/api/produtos")).json.produtos.length, 6); // 5 da API + manual
 });
 
 test("proteção de rede interna (fora do modo de teste)", async () => {

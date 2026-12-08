@@ -63,12 +63,15 @@ function confere(cond, msg) { if (!cond) throw new Error(msg); }
     return `Mensagem mostrada: "${r.json.mensagem}"`;
   });
 
-  await passo("4. Sincronizar: produtos, preços e estoque importados da API", async () => {
+  await passo("4. Sincronizar mostra a prévia; nada muda até a empresa aprovar", async () => {
     const r = await painel.post("/api/integracao/sincronizar");
-    confere(r.json.ok, r.json.mensagem);
+    confere(r.json.ok && r.json.pendente, r.json.mensagem);
+    confere((await painel.get("/api/produtos")).json.produtos.length === 1, "não deveria aplicar antes da aprovação");
+    const ap = await painel.post("/api/integracao/aprovar", { id: r.json.pendente.id });
+    confere(ap.json.ok, ap.json.mensagem);
     const lista = (await painel.get("/api/produtos")).json.produtos;
     confere(lista.length === 6, `esperava 6 produtos, veio ${lista.length}`);
-    return r.json.mensagem;
+    return `${r.json.mensagem}\n${ap.json.mensagem}`;
   });
 
   await passo("5. Assistente (cliente MCP oficial, como o Muse) conecta via OAuth", async () => {
@@ -117,7 +120,14 @@ function confere(cond, msg) { if (!cond) throw new Error(msg); }
     return `Link: ${link.origin}${link.pathname}?text=…\n\n--- mensagem que chega no WhatsApp ---\n${texto}\n--------------------------------------`;
   });
 
-  await passo("11. Painel mostra o pedido com status; empresa pode cancelar", async () => {
+  await passo("11. Atividade registra quem fez o quê", async () => {
+    const f = (await painel.get("/api/atividade")).json.feito.map((a) => `${a.atorNome || "Você"} ${a.acao}`);
+    confere(f.some((x) => /criou o pedido 1001/.test(x)), "faltou o pedido na atividade");
+    confere(f.some((x) => /aprovou a sincronização/.test(x)), "faltou a aprovação na atividade");
+    return f.slice(0, 4).join("\n");
+  });
+
+  await passo("12. Painel mostra o pedido com status; empresa pode cancelar", async () => {
     let lista = (await painel.get("/api/pedidos")).json.pedidos;
     confere(lista.length === 1 && lista[0].status === "criado", "pedido não apareceu como criado");
     const c = await painel.post(`/api/pedidos/${lista[0].numero}/cancelar`);

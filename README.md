@@ -68,7 +68,7 @@ PONTUS_PERMITIR_REDE_LOCAL=1 npm run dev
    receber de verdade), e-mail e senha quaisquer.
 2. **Catálogo manual.** Aba *Catálogo* → adicione `Vela aromática lavanda`,
    preço `29,90`, estoque `8`. Tente preço `abc` e veja o erro.
-3. **Conectar o sistema.** Aba *Conectar meu sistema*:
+3. **Conectar o sistema.** Aba *Meu sistema*:
 
    | Campo | Valor |
    |---|---|
@@ -83,11 +83,17 @@ PONTUS_PERMITIR_REDE_LOCAL=1 npm run dev
    | Categoria / Descrição | `grupo` / `detalhes` |
 
    *Testar conexão* com a chave errada → erro HTTP 401 legível, nada importado.
-   Troque para a chave certa → *Testar* → *Salvar configuração* → *Sincronizar agora*.
-   O catálogo passa a ter 6 produtos (5 da API + 1 manual).
+   Troque para a chave certa → *Testar* → *Salvar conexão* → *Sincronizar agora*.
+   Aparece a prévia (*O Gestor Fácil quer atualizar seu catálogo*) com os 5
+   produtos novos; nada muda até você clicar em *Aprovar sincronização*. Depois
+   disso o catálogo tem 6 produtos (5 da API + 1 manual). *Recusar* mantém o
+   catálogo como está; a prévia vale 48 horas.
+   Em *O que o Pontus pode ver* você liga ou desliga categoria e descrição; em
+   *Sincronização automática*, a leitura diária (06:00) e se mudanças só de
+   estoque entram sozinhas. Preço novo, produto novo ou que sai sempre pede aprovação.
    Para ver a recusa de dado inválido, troque o caminho para `/v2/produtos-com-erro`,
    salve e sincronize: nada é importado e o painel lista os itens com problema.
-4. **Conectar no assistente.** Aba *Conectar no Muse / ChatGPT / Claude* → copie a URL MCP.
+4. **Conectar no assistente.** Aba *Assistentes de IA* → copie o endereço do catálogo (conector MCP).
    O assistente precisa alcançar o Pontus pela internet com HTTPS: use o deploy
    (abaixo) ou um túnel (ex.: `cloudflared tunnel --url http://localhost:5173`)
    e defina `PONTUS_URL_PUBLICA` com a URL do túnel antes de subir o servidor.
@@ -101,7 +107,26 @@ PONTUS_PERMITIR_REDE_LOCAL=1 npm run dev
    WhatsApp da empresa. Na aba *Pedidos* o pedido aparece como **criado**; use
    *Chamar o cliente no WhatsApp* ou *Cancelar pedido*.
 
+7. **Link para os clientes.** Em *Assistentes de IA*, o cartão *Link para seus
+   clientes* traz o link `/c/<empresa>`, o QR Code (com *Baixar QR Code*) e a
+   pergunta que abre no assistente, que você pode editar. Abra *Ver página do
+   cliente*: cada botão (Muse, ChatGPT, Claude, Claude Code, Grok) abre o
+   assistente com a pergunta escrita. **O link não instala o conector**: na
+   primeira vez o cliente adiciona o endereço MCP nas configurações do assistente
+   (a página mostra o endereço com *Copiar*).
+8. **Controle e registro.** Em *Assistentes de IA* desligue *Iniciar pedidos* ou
+   *Dados da loja* e veja a ferramenta sumir no assistente; desconecte um
+   cliente e o acesso dele cai na hora. Em *Atividade* aparece tudo o que foi
+   feito (por você, pelos assistentes, pelo sistema) e o que está previsto, com
+   *Pular esta* e *Baixar registro* (CSV).
+
 Sem túnel/deploy, os passos 4–6 são cobertos por `npm run e2e`.
+
+### Entrada no painel
+
+Um campo por vez: e-mail → (conta conhecida) senha, ou (conta nova) nome da
+empresa, WhatsApp e senha. O botão *Continuar* só acende com o valor válido. A
+landing manda o e-mail digitado direto para o painel (`/painel?email=`).
 
 ## Ferramentas MCP
 
@@ -129,6 +154,19 @@ O token vale só para a empresa autorizada.
    A sincronização com a API roda todo dia às 9h UTC (Vercel Cron) e a qualquer
    momento pelo botão *Sincronizar agora*.
 
+## Rotas do painel (sessão da empresa, POST em JSON)
+
+| Rota | O quê |
+|---|---|
+| `POST /api/conta/verificar` | diz se o e-mail já tem conta (entrada em um passo) |
+| `POST /api/integracao/sincronizar` | lê o sistema e cria a prévia (não muda o catálogo) |
+| `POST /api/integracao/aprovar` · `/recusar` | decide a prévia `{id}` |
+| `POST /api/integracao/preferencias` | escopo (categoria, descrição) e sincronização automática |
+| `GET /api/atividade?categoria=` | `{previsto, feito}` |
+| `GET /api/assistentes` · `POST /api/assistentes/permissoes` · `POST /api/assistentes/:id/desconectar` | alcance dos assistentes e conexões |
+| `GET/POST /api/convite` | link de convite, QR e pergunta inicial |
+| `GET /c/<slug>` · `GET /api/convite/<slug>/qr.svg` | página pública do convite e QR (sem login) |
+
 ## Estrutura
 
 | Arquivo | O quê |
@@ -141,6 +179,9 @@ O token vale só para a empresa autorizada.
 | `lib/integracao.js`, `lib/cripto.js` | Integração via API e cifra das chaves |
 | `lib/oauth.js`, `lib/mcp.js` | Servidor de autorização OAuth e servidor MCP |
 | `lib/pedidos.js` | Pedidos e mensagem do WhatsApp |
+| `lib/atividade.js` | Registro do que foi feito e do que está previsto |
+| `lib/conexoes.js` | Assistentes conectados e permissões |
+| `lib/convite.js` | Link de convite `/c/<slug>`, QR Code e pergunta inicial |
 | `lib/validar.js` | Validação de preço, estoque, telefone |
 | `scripts/erp-exemplo.js` | API fictícia "Gestor Fácil" para testar a integração |
 | `scripts/e2e.js` | Roteiro ponta a ponta automatizado |
