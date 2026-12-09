@@ -88,7 +88,7 @@ code, pre, kbd { font-family: var(--font-mono); font-size: 12.5px; }
 .nav-item:hover { background: var(--sidebar-accent); color: var(--sidebar-accent-foreground); }
 .nav-item[aria-current="page"] { background: var(--primary-soft); color: var(--primary-soft-foreground); font-weight: 500; }
 .nav-item .contador { margin-left: auto; }
-.conteudo { padding: 32px 40px 64px; max-width: 1120px; width: 100%; }
+.conteudo { padding: 32px 40px 64px; max-width: 1120px; width: 100%; margin: 0 auto; min-width: 0; }
 .tabs-mobile { display: none; }
 @media (max-width: 900px) {
   .layout { grid-template-columns: 1fr; }
