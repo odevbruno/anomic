@@ -1,4 +1,4 @@
--- Esquema do Pontus. Idempotente: roda a cada inicialização do processo.
+-- Esquema da Vitrine. Idempotente: roda a cada inicialização do processo.
 -- Valores em dinheiro ficam em centavos (inteiro) para não ter erro de arredondamento.
 
 CREATE TABLE IF NOT EXISTS empresas (
@@ -148,7 +148,7 @@ CREATE TABLE IF NOT EXISTS atividades (
   id          SERIAL PRIMARY KEY,
   empresa_id  INTEGER NOT NULL REFERENCES empresas(id) ON DELETE CASCADE,
   criado_em   TIMESTAMPTZ NOT NULL DEFAULT now(),
-  ator_tipo   TEXT NOT NULL CHECK (ator_tipo IN ('voce', 'assistente', 'sistema', 'pontus')),
+  ator_tipo   TEXT NOT NULL CHECK (ator_tipo IN ('voce', 'assistente', 'sistema', 'plataforma')),
   ator_nome   TEXT NOT NULL DEFAULT '',
   acao        TEXT NOT NULL,
   detalhe     TEXT NOT NULL DEFAULT '',
@@ -173,8 +173,8 @@ ALTER TABLE oauth_tokens ADD COLUMN IF NOT EXISTS conexao_id INTEGER REFERENCES 
 -- Link de convite (página /c/<slug>): pergunta que abre no assistente.
 ALTER TABLE empresas ADD COLUMN IF NOT EXISTS pergunta_inicial TEXT;
 
--- ===== Resultados, clientes e vitrine =====
--- Tudo o que os clientes procuraram (no assistente ou na vitrine), com quantos produtos acharam.
+-- ===== Resultados, clientes e loja online =====
+-- Tudo o que os clientes procuraram (no assistente ou na loja online), com quantos produtos acharam.
 CREATE TABLE IF NOT EXISTS procuras (
   id           SERIAL PRIMARY KEY,
   empresa_id   INTEGER NOT NULL REFERENCES empresas(id) ON DELETE CASCADE,
@@ -247,3 +247,18 @@ CREATE TABLE IF NOT EXISTS pagamentos_eventos (
 );
 ALTER TABLE produtos ADD COLUMN IF NOT EXISTS imagem_url TEXT;
 ALTER TABLE produtos ADD COLUMN IF NOT EXISTS imagem_pathname TEXT;
+
+-- Pontus virou Vitrine (dez/2026): o autor "pontus" passa a ser "plataforma" e a
+-- página pública da loja passa a se chamar "Loja online". Roda uma vez só.
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'atividades_ator_tipo_check' AND pg_get_constraintdef(oid) LIKE '%pontus%') THEN
+    ALTER TABLE atividades DROP CONSTRAINT IF EXISTS atividades_ator_tipo_check;
+    UPDATE atividades SET ator_tipo = 'plataforma' WHERE ator_tipo = 'pontus';
+    UPDATE atividades SET ator_nome = 'Loja online' WHERE ator_tipo = 'sistema' AND ator_nome = 'Vitrine';
+    UPDATE atividades SET ator_nome = 'Vitrine' WHERE ator_nome = 'Pontus';
+    UPDATE atividades SET ator_nome = 'Equipe Vitrine' WHERE ator_nome = 'Equipe Pontus';
+    UPDATE atividades SET acao = 'assinou a Vitrine' WHERE acao = 'assinou o Pontus';
+    ALTER TABLE atividades ADD CONSTRAINT atividades_ator_tipo_check CHECK (ator_tipo IN ('voce', 'assistente', 'sistema', 'plataforma'));
+  END IF;
+EXCEPTION WHEN others THEN NULL; -- outra instância já migrou ao mesmo tempo
+END $$;

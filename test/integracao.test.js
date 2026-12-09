@@ -169,7 +169,7 @@ test("proteção de rede interna (fora do modo de teste)", async () => {
   assert.equal(integracao.ipPrivado("192.168.0.10"), true);
   assert.equal(integracao.ipPrivado("::1"), true);
   assert.equal(integracao.ipPrivado("8.8.8.8"), false);
-  delete process.env.PONTUS_PERMITIR_REDE_LOCAL;
+  delete process.env.VITRINE_PERMITIR_REDE_LOCAL;
   try {
     const r = await c.post("/api/integracao/testar", cfg({ baseUrl: "https://127.0.0.1:9" }));
     assert.match(r.json.mensagem, /rede interna/);
@@ -177,6 +177,6 @@ test("proteção de rede interna (fora do modo de teste)", async () => {
     assert.equal(r2.status, 400);
     assert.match(r2.json.error, /https/);
   } finally {
-    process.env.PONTUS_PERMITIR_REDE_LOCAL = "1";
+    process.env.VITRINE_PERMITIR_REDE_LOCAL = "1";
   }
 });

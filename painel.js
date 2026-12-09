@@ -1,4 +1,4 @@
-// Painel da empresa no Pontus (padrão Ordim): entrada em um passo, catálogo,
+// Painel da empresa na Vitrine (padrão Ordim): entrada em um passo, catálogo,
 // pedidos, atividade, meu sistema (aprovação), assistentes de IA (alcance) e dados.
 // A tela só reflete o servidor: toda regra (validação, permissão) está na API.
 const $ = (s, el = document) => el.querySelector(s);
@@ -54,7 +54,7 @@ function tag(grupo, estado) {
   const [rotulo, cor] = (SITUACAO[grupo] || {})[estado] || [estado, "neutral"];
   return `<span class="tag tag-${cor}">${esc(rotulo)}</span>`;
 }
-const COR_ATOR = { voce: "info", assistente: "purple", sistema: "neutral", pontus: "success" };
+const COR_ATOR = { voce: "info", assistente: "purple", sistema: "neutral", plataforma: "success" };
 function avatar(nome, cor) {
   if (!cor) {
     const cores = ["info", "purple", "success", "warning", "neutral"];
@@ -83,12 +83,12 @@ async function api(metodo, caminho, corpo) {
       credentials: "same-origin",
     });
   } catch (e) {
-    return { ok: false, status: 0, error: "Sem conexão com o Pontus. Confira a internet e tente de novo." };
+    return { ok: false, status: 0, error: "Sem conexão com a Vitrine. Confira a internet e tente de novo." };
   }
   let json = {};
   try { json = await r.json(); } catch (e) { /* sem corpo */ }
   if (r.status === 401 && !caminho.startsWith("/api/conta")) mostrarEntrada();
-  if (r.status >= 500 && !json.error) json.error = "O Pontus está com instabilidade. Tente de novo em instantes.";
+  if (r.status >= 500 && !json.error) json.error = "A Vitrine está com instabilidade. Tente de novo em instantes.";
   return { ok: r.ok, status: r.status, ...json };
 }
 
@@ -135,7 +135,7 @@ function confirmar({ titulo, texto, acao }) {
 function aplicarAjudas() {
   $$("[data-ajuda]").forEach((el) => {
     let fechada = false;
-    try { fechada = localStorage.getItem("pontus.ajuda." + el.dataset.ajuda) === "fechada"; } catch (e) { /* */ }
+    try { fechada = localStorage.getItem("vitrine.ajuda." + el.dataset.ajuda) === "fechada"; } catch (e) { /* */ }
     el.classList.toggle("oculto", fechada);
   });
 }
@@ -143,7 +143,7 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-fechar-ajuda]");
   if (!b) return;
   const box = b.closest("[data-ajuda]");
-  try { localStorage.setItem("pontus.ajuda." + box.dataset.ajuda, "fechada"); } catch (err) { /* */ }
+  try { localStorage.setItem("vitrine.ajuda." + box.dataset.ajuda, "fechada"); } catch (err) { /* */ }
   box.classList.add("oculto");
 });
 
@@ -162,7 +162,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#menu-p
 
 // ================= Entrada em um passo =================
 const ENT = { passo: "email", email: "", existe: false };
-const CONTA_LOCAL = "pontus.conta";
+const CONTA_LOCAL = "vitrine.conta";
 function contaLembrada() { try { return JSON.parse(localStorage.getItem(CONTA_LOCAL) || "null"); } catch (e) { return null; } }
 function lembrarConta(email, nome) { try { localStorage.setItem(CONTA_LOCAL, JSON.stringify({ email, nome })); } catch (e) { /* */ } }
 
@@ -372,7 +372,7 @@ inputFotoLista.addEventListener("change", async () => {
   try {
     const r = await enviarFoto(skuFotoLista, await reduzirFoto(f));
     if (!r.ok) return toast(r.error || "Não foi possível enviar a foto.", "erro");
-    toast("Foto salva. Ela já aparece na vitrine.");
+    toast("Foto salva. Ela já aparece na loja online.");
     carregarProdutos();
   } catch (err) { toast(err.message, "erro"); }
 });
@@ -586,7 +586,7 @@ function statVar(icone, valor, rotulo, variacao, anterior) {
   }
   return `<div class="card stat"><span class="icone">${icone}</span><span class="valor">${esc(valor)}</span><span class="rotulo">${esc(rotulo)}</span>${v}</div>`;
 }
-const CANAL_PROCURA = { assistente: "no assistente", vitrine: "na vitrine" };
+const CANAL_PROCURA = { assistente: "no assistente", vitrine: "na loja online" };
 async function carregarResultados() {
   const r = await api("GET", "/api/resultados?dias=" + periodo);
   if (!r.ok) return;
@@ -606,7 +606,7 @@ async function carregarResultados() {
   const nao = r.naoAcharam;
   const cardNao = `<div class="card res-destaque">
     <div class="card-header">${ICONE.alerta}<h2>Procuraram e você não tem</h2><span class="contador">${nao.length ? nao.reduce((s, x) => s + x.semResultado, 0) + " busca(s) sem resultado" : ""}</span></div>
-    ${nao.length ? `<p class="apoio" style="margin:6px 20px 0">Cada linha é um cliente que saiu sem comprar. Cadastre o que fizer sentido, e o assistente e a vitrine passam a oferecer.</p>
+    ${nao.length ? `<p class="apoio" style="margin:6px 20px 0">Cada linha é um cliente que saiu sem comprar. Cadastre o que fizer sentido, e o assistente e a loja online passam a oferecer.</p>
     <div style="padding:8px 0 4px">${nao.map((x) => `<div class="list-row">
       <div class="principal"><div class="titulo">“${esc(x.termo)}”</div><div class="apoio">${x.semResultado === 1 ? "1 vez" : x.semResultado + " vezes"} · última ${quando(x.ultima).toLowerCase()} · ${x.canais.map((c) => CANAL_PROCURA[c] || c).join(" e ")}</div></div>
       <div class="acoes"><button class="btn btn-outline btn-sm" type="button" data-cadastrar-termo="${esc(x.termo)}">Cadastrar produto</button><button class="btn btn-ghost btn-sm" type="button" data-ocultar-termo="${esc(x.termo)}">Não trabalho com isso</button></div>
@@ -615,7 +615,7 @@ async function carregarResultados() {
     ${r.resolvidas.length ? `<div style="padding:4px 20px 16px"><span class="apoio">Agora você tem: </span>${r.resolvidas.map((x) => `<span class="tag tag-success" style="margin:2px">${esc(x.termo)}</span>`).join("")}</div>` : ""}
   </div>`;
   const cardPedidos = `<div class="card">
-    <div class="card-header">${ICONE.recibo}<h2>Mais pedidos</h2><span class="contador">${r.canais.assistente} pelo assistente · ${r.canais.vitrine} pela vitrine</span></div>
+    <div class="card-header">${ICONE.recibo}<h2>Mais pedidos</h2><span class="contador">${r.canais.assistente} pelo assistente · ${r.canais.vitrine} pela loja online</span></div>
     <div style="padding:8px 0 4px">${r.maisPedidos.length ? r.maisPedidos.map((x, i) => `<div class="list-row"><span class="rank">${i + 1}</span><div class="principal"><div class="titulo">${esc(x.nome)}</div><div class="apoio">Código ${esc(x.codigo)}</div></div><div style="text-align:right"><div class="valor">${x.quantidade} un.</div><div class="apoio">${esc(x.valorFormatado)}</div></div></div>`).join("")
       : `<div class="vazio" style="padding:24px 20px"><p>Nenhum pedido nos últimos ${r.dias} dias.</p></div>`}</div></div>`;
   const cardProcurados = `<div class="card">
@@ -684,7 +684,7 @@ function renderClientes() {
   $("#cli-contagem").textContent = clientesCache.length || "";
   const el = $("#lista-clientes");
   if (!clientesCache.length) {
-    el.innerHTML = `<div class="vazio">${ICONE.mao}<h3>Nenhum cliente ainda</h3><p>Cada pedido feito no assistente ou na vitrine traz o cliente para cá, com nome e WhatsApp.</p><button class="btn btn-primary" type="button" data-secao="assistentes">Divulgar meu link</button></div>`;
+    el.innerHTML = `<div class="vazio">${ICONE.mao}<h3>Nenhum cliente ainda</h3><p>Cada pedido feito no assistente ou na loja online traz o cliente para cá, com nome e WhatsApp.</p><button class="btn btn-primary" type="button" data-secao="assistentes">Divulgar meu link</button></div>`;
     return;
   }
   if (!lista.length) { el.innerHTML = `<div class="vazio"><p>Nenhum cliente com esse filtro.</p></div>`; return; }
@@ -707,12 +707,12 @@ $("#filtros-clientes").addEventListener("click", (e) => {
   filtrar("filtros-clientes", filtroClientes);
   renderClientes();
 });
-try { $("#aviso-texto").value = localStorage.getItem("pontus.aviso") || ""; } catch (e) { /* */ }
+try { $("#aviso-texto").value = localStorage.getItem("vitrine.aviso") || ""; } catch (e) { /* */ }
 let timerAviso = null;
 $("#aviso-texto").addEventListener("input", () => {
   clearTimeout(timerAviso);
   timerAviso = setTimeout(() => {
-    try { localStorage.setItem("pontus.aviso", $("#aviso-texto").value.slice(0, LIMITE_AVISO)); } catch (e) { /* */ }
+    try { localStorage.setItem("vitrine.aviso", $("#aviso-texto").value.slice(0, LIMITE_AVISO)); } catch (e) { /* */ }
     renderClientes();
   }, 250);
 });
@@ -774,7 +774,7 @@ document.addEventListener("click", (e) => {
 });
 
 // ================= Atividade =================
-const ICONE_ATOR = { assistente: ICONE.chat, sistema: ICONE.plug, pontus: ICONE.relogio };
+const ICONE_ATOR = { assistente: ICONE.chat, sistema: ICONE.plug, plataforma: ICONE.relogio };
 function iconeEvento(a) {
   if (a.atorTipo === "voce") return avatar(conta ? conta.empresa.nome : "Você", "info");
   return `<span class="icone-ev tag-${COR_ATOR[a.atorTipo]}">${ICONE_ATOR[a.atorTipo]}</span>`;
@@ -831,7 +831,7 @@ $("#btn-baixar-registro").addEventListener("click", async () => {
   const csv = linhas.map((l) => l.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
-  a.download = "atividade-pontus.csv";
+  a.download = "atividade-vitrine.csv";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
@@ -869,15 +869,15 @@ async function carregarSistema() {
   const pr = i.preferencias;
   $("#sistema-paineis").innerHTML = `
     <div class="coluna">
-      <div class="card"><div class="card-header">${ICONE.olho}<h2>O que o Pontus pode ver no seu sistema</h2></div><div class="card-body">
+      <div class="card"><div class="card-header">${ICONE.olho}<h2>O que a Vitrine pode ver no seu sistema</h2></div><div class="card-body">
         ${opcao({ titulo: "Produtos, preços e códigos", ajuda: "Necessário para montar o catálogo", ligado: true, travado: true })}
         ${opcao({ titulo: "Estoque", ajuda: "Necessário para não oferecer o que acabou", ligado: true, travado: true })}
         ${opcao({ titulo: "Categorias", ajuda: pr.importarCategoria ? "Ajuda o cliente a filtrar no chat" : "Desligado: os produtos chegam sem categoria", ligado: pr.importarCategoria, chave: "importarCategoria", grupo: "integ" })}
         ${opcao({ titulo: "Descrições", ajuda: pr.importarDescricao ? "O assistente usa a descrição para explicar o produto" : "Desligado: o assistente mostra só nome e preço", ligado: pr.importarDescricao, chave: "importarDescricao", grupo: "integ" })}
         <p class="apoio" style="margin:8px 0 0">Mudanças aqui valem a partir da próxima sincronização.</p>
       </div></div>
-      <div class="card"><div class="card-header">${ICONE.cadeado}<h2>O que o Pontus pode fazer no seu sistema</h2></div><div class="card-body">
-        <div style="display:flex;gap:12px;align-items:flex-start"><span class="icone-ev tag-neutral" style="width:34px;height:34px;border-radius:999px;display:grid;place-items:center;flex:none">${ICONE.cadeado}</span><div><div style="color:var(--foreground)">Nada. O Pontus só lê.</div><p class="apoio" style="margin:4px 0 0">Ele nunca altera preço, estoque ou pedidos no ${esc(nome)}. A chave fica guardada cifrada e nunca volta para a tela.</p></div></div>
+      <div class="card"><div class="card-header">${ICONE.cadeado}<h2>O que a Vitrine pode fazer no seu sistema</h2></div><div class="card-body">
+        <div style="display:flex;gap:12px;align-items:flex-start"><span class="icone-ev tag-neutral" style="width:34px;height:34px;border-radius:999px;display:grid;place-items:center;flex:none">${ICONE.cadeado}</span><div><div style="color:var(--foreground)">Nada. A Vitrine só lê.</div><p class="apoio" style="margin:4px 0 0">Ele nunca altera preço, estoque ou pedidos no ${esc(nome)}. A chave fica guardada cifrada e nunca volta para a tela.</p></div></div>
       </div></div>
     </div>
     <div class="coluna">
@@ -1105,14 +1105,14 @@ function mostrarAssinatura() {
   if (a.status === "pendente") aviso = null; // ainda montando a loja: o passo é "Colocar loja no ar", no topo
   else if (!a.noAr) aviso = { cls: " perigo", titulo: "Sua loja saiu do ar para os clientes", texto: "A assinatura não está em dia. Seus dados continuam aqui. Assim que o pagamento for aprovado, a loja volta ao ar sozinha.", acoes: assinar("Assinar de novo") + jaPaguei };
   else if (a.emTolerancia) aviso = { cls: " atencao", titulo: "O pagamento da assinatura não passou", texto: `A Kiwify vai tentar cobrar de novo. Se não for aprovado, a loja sai do ar em ${dataBR(a.foraDoArEm)}. Confira o cartão na sua conta da Kiwify.`, acoes: jaPaguei };
-  else if (a.status === "cancelada" && a.ate) aviso = { cls: " atencao", titulo: `Assinatura cancelada. A loja fica no ar até ${dataBR(a.ate)}`, texto: "Depois disso, o assistente, o link e a vitrine param de vender. O painel continua aberto.", acoes: assinar("Assinar de novo") };
+  else if (a.status === "cancelada" && a.ate) aviso = { cls: " atencao", titulo: `Assinatura cancelada. A loja fica no ar até ${dataBR(a.ate)}`, texto: "Depois disso, o assistente, o link e a loja online param de vender. O painel continua aberto.", acoes: assinar("Assinar de novo") };
   faixa.classList.toggle("oculto", !aviso);
   if (aviso) faixa.innerHTML = `<div class="callout faixa-assinatura${aviso.cls}">${ICONE.alerta}<div><b>${esc(aviso.titulo)}</b><p>${esc(aviso.texto)}</p><div class="acoes">${aviso.acoes}</div></div></div>`;
 
   const TAG = { cortesia: ["success", "Cortesia · grátis"], pendente: ["neutral", "Ainda não está no ar"], ativa: ["success", "Ativa"], atrasada: ["warning", "Pagamento atrasado"], cancelada: ["neutral", "Cancelada"] };
   const [cor, rot] = TAG[a.status] || ["neutral", a.status];
   let texto = "";
-  if (a.status === "cortesia") texto = "Sua empresa entrou no piloto do Pontus e não paga mensalidade.";
+  if (a.status === "cortesia") texto = "Sua empresa entrou no piloto da Vitrine e não paga mensalidade.";
   else if (a.status === "pendente") texto = `A loja ainda não está no ar. Monte e teste tudo à vontade; quando estiver pronto, coloque no ar por ${a.preco} por mês (cartão, Pix ou boleto, sem fidelidade).`;
   else if (a.status === "ativa") texto = `${a.preco} por mês. Em dia até ${dataBR(a.ate)}; a renovação é automática.`;
   else if (a.status === "atrasada") texto = a.noAr ? `A loja sai do ar em ${dataBR(a.foraDoArEm || a.ate)} se o pagamento não for aprovado.` : "A loja está fora do ar até o pagamento ser aprovado.";
@@ -1128,7 +1128,7 @@ function mostrarAssinatura() {
     ? `<span class="status-loja no-ar" title="Seus clientes já podem comprar"><span class="ponto" aria-hidden="true"></span>Loja no ar</span>`
     : `<span class="status-loja fora" aria-hidden="true"><span class="ponto"></span><span class="rot-fora">Fora do ar</span></span><button class="btn btn-primary btn-sm" type="button" data-colocar-no-ar>${a.status === "pendente" ? "Colocar loja no ar" : "Voltar ao ar"}</button>`;
   card.classList.remove("oculto");
-  card.innerHTML = `<div class="card-header">${ICONE.recibo}<h2>Assinatura do Pontus</h2><span class="tag tag-${cor}">${esc(rot)}</span></div>
+  card.innerHTML = `<div class="card-header">${ICONE.recibo}<h2>Assinatura da Vitrine</h2><span class="tag tag-${cor}">${esc(rot)}</span></div>
     <div class="card-body"><p class="apoio" style="margin:0 0 ${botoes ? "14px" : "0"}">${esc(texto)}${a.status !== "cortesia" ? " Recibos, cartão e cancelamento ficam na sua conta da Kiwify." : ""}</p>${botoes ? `<div class="acoes-assinatura">${botoes}</div>` : ""}</div>`;
 }
 

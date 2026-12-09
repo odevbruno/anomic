@@ -1,4 +1,4 @@
-// "Build" do Pontus: o projeto não tem etapa de compilação, então checamos a
+// "Build" da Vitrine: o projeto não tem etapa de compilação, então checamos a
 // sintaxe de todos os .js e se os módulos do servidor carregam.
 const { execFileSync } = require("child_process");
 const fs = require("fs");

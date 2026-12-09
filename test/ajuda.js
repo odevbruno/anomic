@@ -1,6 +1,6 @@
-// Utilitários dos testes: sobe o Pontus numa porta livre com banco em memória.
-process.env.PONTUS_DB = "memoria";
-process.env.PONTUS_PERMITIR_REDE_LOCAL = "1"; // a API de exemplo roda em localhost nos testes
+// Utilitários dos testes: sobe a Vitrine numa porta livre com banco em memória.
+process.env.VITRINE_DB = "memoria";
+process.env.VITRINE_PERMITIR_REDE_LOCAL = "1"; // a API de exemplo roda em localhost nos testes
 const { criarServidor } = require("../server.js");
 
 async function subir() {
@@ -39,7 +39,7 @@ function cliente(base) {
 // ---------- OAuth + MCP (simula o que o Muse faz) ----------
 const crypto = require("crypto");
 
-// Abre a tela de autorização, confere que é do Pontus e clica em "Autorizar".
+// Abre a tela de autorização, confere que é da Vitrine e clica em "Autorizar".
 async function consentir(authorizeUrl, { nome = "", telefone = "", decisao = "autorizar" } = {}) {
   const tela = await fetch(authorizeUrl, { redirect: "manual" });
   const htmlTela = await tela.text();
@@ -116,14 +116,14 @@ async function clienteSdk(mcpUrl, dados = {}) {
   };
   const novo = () => new StreamableHTTPClientTransport(new URL(mcpUrl), { authProvider: provider });
   let transport = novo();
-  let client = new Client({ name: "teste-pontus", version: "1.0.0" });
+  let client = new Client({ name: "teste-vitrine", version: "1.0.0" });
   try {
     await client.connect(transport);
   } catch (e) {
     if (!(e instanceof UnauthorizedError) || !codigo) throw e;
     await transport.finishAuth(codigo);
     transport = novo();
-    client = new Client({ name: "teste-pontus", version: "1.0.0" });
+    client = new Client({ name: "teste-vitrine", version: "1.0.0" });
     await client.connect(transport);
   }
   return { client, provider, fechar: () => client.close() };

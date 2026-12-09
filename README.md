@@ -1,6 +1,6 @@
-# pontus — by 4nomic
+# Vitrine — by 4nomic
 
-**Pontus** coloca o catálogo de uma empresa dentro dos assistentes de IA
+**Vitrine** coloca o catálogo de uma empresa dentro dos assistentes de IA
 (Muse, ChatGPT e Claude) via **MCP com OAuth**. O cliente pergunta no chat,
 o assistente responde só com o catálogo daquela empresa, e o pedido chega
 **montado no WhatsApp da empresa** (itens, quantidades, preços, total e dados
@@ -20,7 +20,7 @@ mensagem legível — nunca "consertado" em silêncio.
 ## Rodar na sua máquina
 
 Pré-requisito: **Node.js 18+** (testado com Node 22). Não precisa instalar Postgres:
-sem `DATABASE_URL`, o Pontus usa um Postgres embutido (PGlite) gravado em `data/pglite/`.
+sem `DATABASE_URL`, a Vitrine usa um Postgres embutido (PGlite) gravado em `data/pglite/`.
 
 ```bash
 git clone https://github.com/odevbruno/anomic.git
@@ -32,7 +32,7 @@ npm run dev
 - Painel da empresa: **http://localhost:5173/painel**
 - Site (landing page): http://localhost:5173/
 - Demonstração (uma venda pelo assistente, produto e serviço): botão **Ver demo** na home, ou http://localhost:5173/#demo
-- Empresa demo já criada (só em dev): `demo@pontus.local` / `pontus-demo` (TecnoPonto, fictícia)
+- Empresa demo já criada (só em dev): `demo@vitrine.local` / `vitrine-demo` (TecnoPonto, fictícia)
 
 Para zerar o banco local: pare o servidor e apague `data/pglite/`.
 
@@ -57,10 +57,10 @@ Terminal 1 — a API fictícia do sistema da empresa ("Gestor Fácil", porta 518
 npm run erp-exemplo
 ```
 
-Terminal 2 — o Pontus, liberando integração com `localhost` (só para este teste):
+Terminal 2 — a Vitrine, liberando integração com `localhost` (só para este teste):
 
 ```bash
-PONTUS_PERMITIR_REDE_LOCAL=1 npm run dev
+VITRINE_PERMITIR_REDE_LOCAL=1 npm run dev
 ```
 
 1. **Cadastrar.** Abra http://localhost:5173/painel → *Criar conta*:
@@ -88,17 +88,17 @@ PONTUS_PERMITIR_REDE_LOCAL=1 npm run dev
    produtos novos; nada muda até você clicar em *Aprovar sincronização*. Depois
    disso o catálogo tem 6 produtos (5 da API + 1 manual). *Recusar* mantém o
    catálogo como está; a prévia vale 48 horas.
-   Em *O que o Pontus pode ver* você liga ou desliga categoria e descrição; em
+   Em *O que a Vitrine pode ver* você liga ou desliga categoria e descrição; em
    *Sincronização automática*, a leitura diária (06:00) e se mudanças só de
    estoque entram sozinhas. Preço novo, produto novo ou que sai sempre pede aprovação.
    Para ver a recusa de dado inválido, troque o caminho para `/v2/produtos-com-erro`,
    salve e sincronize: nada é importado e o painel lista os itens com problema.
 4. **Conectar no assistente.** Aba *Assistentes de IA* → copie o endereço do catálogo (conector MCP).
-   O assistente precisa alcançar o Pontus pela internet com HTTPS: use o deploy
+   O assistente precisa alcançar a Vitrine pela internet com HTTPS: use o deploy
    (abaixo) ou um túnel (ex.: `cloudflared tunnel --url http://localhost:5173`)
-   e defina `PONTUS_URL_PUBLICA` com a URL do túnel antes de subir o servidor.
+   e defina `VITRINE_URL_PUBLICA` com a URL do túnel antes de subir o servidor.
    No Muse: peça *"Crie um Custom Connector para o servidor MCP remoto `<URL>`,
-   transporte streamable HTTP, autenticação OAuth"* → *Connect* → tela do Pontus →
+   transporte streamable HTTP, autenticação OAuth"* → *Connect* → tela da Vitrine →
    informe nome e WhatsApp → *Autorizar*.
 5. **Buscar e pedir no chat.** Pergunte *"A Casa Aurora tem garrafa térmica? Quanto custa?"*,
    depois *"Quero 2 garrafas e 1 jogo de panelas"*. O assistente chama
@@ -126,22 +126,22 @@ PONTUS_PERMITIR_REDE_LOCAL=1 npm run dev
    feito (por você, pelos assistentes, pelo sistema) e o que está previsto, com
    *Pular esta* e *Baixar registro* (CSV).
 10. **Fotos.** Cada produto ou serviço pode ter uma foto (JPG, PNG ou WebP, reduzida no
-   navegador). Ela fica no Vercel Blob, aparece na lista do catálogo e na vitrine, e o
+   navegador). Ela fica no Vercel Blob, aparece na lista do catálogo e na loja online, e o
    assistente recebe o endereço da imagem junto com o produto. Se o chat não exibir
-   imagens, ele oferece o link da vitrine, onde a foto sempre aparece.
-10. **Vitrine (para quem não usa assistente).** Abra `/v/<slug>` (ou toque em
+   imagens, ele oferece o link da loja online, onde a foto sempre aparece.
+10. **Loja online (para quem não usa assistente).** Abra `/v/<slug>` (ou toque em
    *Ou veja os produtos e peça por aqui mesmo* na página do convite). Busque,
    adicione itens, toque em *Ver pedido*, preencha nome e WhatsApp e envie: o
-   pedido aparece em *Pedidos* como "feito na vitrine" e o botão *Abrir o
+   pedido aparece em *Pedidos* como "feito na loja online" e o botão *Abrir o
    WhatsApp* traz a mensagem pronta. Busque algo que não existe (ex.: "régua"):
-   a vitrine oferece perguntar no WhatsApp da loja, e a busca vai para Resultados.
+   a loja online oferece perguntar no WhatsApp da loja, e a busca vai para Resultados.
 11. **Resultados.** Em *Resultados* veja pedidos, valor, clientes novos e que
    voltaram (7 ou 30 dias), o que mais saiu e **o que procuraram e você não
    tem**. *Cadastrar produto* já abre o cadastro com o nome procurado; *Não
    trabalho com isso* tira o termo da lista. *Mandar resumo no meu WhatsApp*
    abre o resumo pronto para você mandar a si mesmo ou a um sócio.
-12. **Clientes.** Todo pedido (assistente ou vitrine) cria ou atualiza o cliente.
-   O aceite de novidades vem só do cliente: caixa na vitrine, desmarcada por
+12. **Clientes.** Todo pedido (assistente ou loja online) cria ou atualiza o cliente.
+   O aceite de novidades vem só do cliente: caixa na loja online, desmarcada por
    padrão, ou resposta ao assistente (`aceita_novidades`). Escreva o aviso em
    *Avisar quem aceitou* (`{nome}` vira o primeiro nome) e toque em *Avisar* em
    cada cliente: o WhatsApp abre com a mensagem e o rodapé "Para não receber
@@ -151,7 +151,7 @@ PONTUS_PERMITIR_REDE_LOCAL=1 npm run dev
    ferramenta `meus_pedidos` mostra os pedidos feitos por aquela conexão (só a
    dela), e o assistente confere os preços de hoje antes de montar o novo.
 14. **Serviços.** Em *Catálogo → Adicionar*, escolha *Serviço*: não pede
-   estoque e permite preço "a partir de". O assistente e a vitrine oferecem o
+   estoque e permite preço "a partir de". O assistente e a loja online oferecem o
    serviço enquanto ele estiver no catálogo. Pedido só de serviços chega como
    *Pedido de agendamento*, com o dia e horário que o cliente prefere; com preço
    "a partir de", o total vem como estimado. Na planilha, use as colunas `tipo`
@@ -190,7 +190,7 @@ O token vale só para a empresa autorizada.
 
 1. Crie um banco Postgres (ex.: Neon) e copie a connection string.
 2. Na Vercel, importe o repositório (framework "Other") e configure:
-   `DATABASE_URL`, `PONTUS_SEGREDO` (obrigatório), `PONTUS_URL_PUBLICA`, `CRON_SECRET`,
+   `DATABASE_URL`, `VITRINE_SEGREDO` (obrigatório), `VITRINE_URL_PUBLICA`, `CRON_SECRET`,
    `BLOB_READ_WRITE_TOKEN` (fotos dos produtos; vem de um Blob store público da Vercel).
    Sem o token, localmente as fotos ficam em `data/uploads/`; na Vercel o envio é recusado.
    Veja `.env.example`.
@@ -207,7 +207,7 @@ O token vale só para a empresa autorizada.
   do mês pago; reembolso e chargeback tiram do ar na hora. As empresas que já
   existiam quando a cobrança entrou ficam como `cortesia` (grátis).
 - **Fluxo:** o dono cadastra, monta o catálogo e configura tudo sem pagar. Logado,
-  ele vê a prévia do link e da vitrine (faixa "Prévia: só você está vendo"); os
+  ele vê a prévia do link e da loja online (faixa "Prévia: só você está vendo"); os
   clientes veem "temporariamente indisponível". No topo do painel, *Fora do ar ·
   Colocar loja no ar* abre a lista de conferência (catálogo, WhatsApp, dados da
   loja), o preço e *Ir para o pagamento* (Kiwify). Com o pagamento aprovado, o
@@ -242,7 +242,7 @@ O token vale só para a empresa autorizada.
 | `GET /api/produtos/exportar` · `POST /api/produtos/importar {csv, aplicar}` | exporta e importa o catálogo em CSV (sem `aplicar`, só mostra a prévia) |
 | `GET/POST /api/convite` | link de convite, QR e pergunta inicial |
 | `GET /c/<slug>` · `GET /api/convite/<slug>/qr.svg` | página pública do convite e QR (sem login) |
-| `GET /v/<slug>` · `POST /api/vitrine/<slug>/pedido` · `POST /api/vitrine/<slug>/procura` | vitrine pública, pedido (5 por WhatsApp por hora, 30 por loja a cada 10 min, campo-isca contra robôs) e registro de busca |
+| `GET /v/<slug>` · `POST /api/vitrine/<slug>/pedido` · `POST /api/vitrine/<slug>/procura` | loja online pública, pedido (5 por WhatsApp por hora, 30 por loja a cada 10 min, campo-isca contra robôs) e registro de busca |
 | `GET /api/resultados?dias=7\|30` · `POST /api/resultados/ocultar {termo}` | resumo do período e lista "procuraram e não acharam" |
 | `GET /api/clientes` · `GET /api/clientes/exportar` · `POST /api/clientes/:id/parar-novidades` | clientes, CSV e parar de enviar novidades |
 | `POST /api/kiwify/webhook?signature=` | aviso de pagamento da Kiwify (público, assinado) |
@@ -262,7 +262,7 @@ O token vale só para a empresa autorizada.
 | `lib/atividade.js` | Registro do que foi feito e do que está previsto |
 | `lib/conexoes.js` | Assistentes conectados e permissões |
 | `lib/convite.js` | Link de convite `/c/<slug>`, QR Code e pergunta inicial |
-| `lib/vitrine.js`, `vitrine.js` | Vitrine pública `/v/<slug>` (servidor e tela) |
+| `lib/vitrine.js`, `vitrine.js` | Loja online pública `/v/<slug>` (servidor e tela) |
 | `lib/resultados.js` | Resumo do período e buscas dos clientes |
 | `lib/clientes.js` | Clientes e aceite de novidades |
 | `lib/assinatura.js`, `scripts/assinatura.js` | Assinatura pela Kiwify (regras, webhook) e ajuste manual |
@@ -288,7 +288,8 @@ O token vale só para a empresa autorizada.
 - Serviço não tem agenda: o cliente informa o dia e horário que prefere, e a
   loja confirma no WhatsApp.
 
-## Pontus × 4nomic
+## Vitrine × 4nomic
 
-**4nomic** é a empresa. **Pontus** é o produto — do latim *pons* (ponte): a
-ponte entre a empresa e o cliente, entre o sistema dela e o assistente.
+**4nomic** é a empresa. **Vitrine** é o produto: a vitrine da loja dentro do
+assistente de IA do cliente, com o pedido fechado no WhatsApp. Endereço: https://vitrine.lat.
+(Até dez/2026 o produto se chamava Pontus; variáveis `PONTUS_*` antigas ainda são aceitas.)

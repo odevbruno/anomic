@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Painel da empresa · Pontus</title>
-<script>(function(){try{var t=localStorage.getItem("pontus.tema")||"sistema";var d=t==="escuro"||(t==="sistema"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d)}catch(e){}})()</script>
+<title>Painel da empresa · Vitrine</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>(function(){try{var t=localStorage.getItem("vitrine.tema")||"sistema";var d=t==="escuro"||(t==="sistema"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d)}catch(e){}})()</script>
 <link rel="preload" href="/fonts/figtree-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/ui.css">
 <script src="/tema.js"></script>
 </head>
 <body>
 <header class="topbar">
-  <a class="marca" href="/painel" aria-label="Pontus, painel da empresa">
-    <svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="currentColor" stroke-width="8" stroke-linecap="round"><line x1="20" y1="14" x2="42" y2="38"/><line x1="80" y1="14" x2="58" y2="38"/><line x1="12" y1="50" x2="36" y2="50"/><line x1="88" y1="50" x2="64" y2="50"/><line x1="20" y1="86" x2="42" y2="62"/><line x1="80" y1="86" x2="58" y2="62"/></g><circle cx="50" cy="50" r="7" fill="currentColor"/></svg>
-    <span>Pontus <small id="topo-empresa"></small></span>
+  <a class="marca" href="/painel" aria-label="Vitrine, painel da empresa">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M14 27a13 13 0 0 1 13-13h46a13 13 0 0 1 13 13v7a12 12 0 0 1-24 0a12 12 0 0 1-24 0a12 12 0 0 1-24 0z"/><path fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M22 54v34l14-8h34a8 8 0 0 0 8-8V54"/></svg>
+    <span>Vitrine <small id="topo-empresa"></small></span>
   </a>
   <span class="espaco"></span>
   <div id="status-loja" class="oculto"></div>
@@ -134,7 +135,7 @@
         <div class="callout como-funciona" data-ajuda="resultados">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
           <div><b>Como funciona</b>
-            <ol><li><span class="n">1</span>Toda busca dos seus clientes, no assistente ou na vitrine, fica registrada.</li><li><span class="n">2</span>O que procuraram e não acharam vira sugestão do que vender.</li><li><span class="n">3</span>Mande o resumo no seu WhatsApp para quem cuida da loja com você.</li></ol></div>
+            <ol><li><span class="n">1</span>Toda busca dos seus clientes, no assistente ou na loja online, fica registrada.</li><li><span class="n">2</span>O que procuraram e não acharam vira sugestão do que vender.</li><li><span class="n">3</span>Mande o resumo no seu WhatsApp para quem cuida da loja com você.</li></ol></div>
           <button class="btn btn-ghost btn-icon btn-sm fechar" data-fechar-ajuda type="button" aria-label="Fechar ajuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>
         <div class="stat-grid quatro" id="stats-resultados"></div>
@@ -144,13 +145,13 @@
       <!-- Catálogo -->
       <section data-pagina="catalogo" class="oculto">
         <div class="page-header">
-          <div><h1>Catálogo</h1><p>É só isto que o assistente de IA e a sua vitrine oferecem aos clientes: os produtos e serviços, com os preços que estão aqui.</p></div>
+          <div><h1>Catálogo</h1><p>É só isto que o assistente de IA e a sua loja online oferecem aos clientes: os produtos e serviços, com os preços que estão aqui.</p></div>
           <div class="acoes"><a class="btn btn-tonal" id="btn-exportar" href="/api/produtos/exportar" download>Exportar</a><button class="btn btn-tonal" id="btn-importar" type="button">Importar</button><button class="btn btn-primary" id="btn-novo-produto" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button></div>
         </div>
         <div class="callout como-funciona" data-ajuda="catalogo">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
           <div><b>Como funciona</b>
-            <ol><li><span class="n">1</span>Cadastre produtos e serviços aqui, com foto se quiser, ou importe uma planilha.</li><li><span class="n">2</span>Mudou preço ou estoque? Vale na hora para o assistente e a vitrine.</li><li><span class="n">3</span>Produto sem estoque não é oferecido. Serviço fica disponível enquanto estiver no catálogo.</li></ol></div>
+            <ol><li><span class="n">1</span>Cadastre produtos e serviços aqui, com foto se quiser, ou importe uma planilha.</li><li><span class="n">2</span>Mudou preço ou estoque? Vale na hora para o assistente e a loja online.</li><li><span class="n">3</span>Produto sem estoque não é oferecido. Serviço fica disponível enquanto estiver no catálogo.</li></ol></div>
           <button class="btn btn-ghost btn-icon btn-sm fechar" data-fechar-ajuda type="button" aria-label="Fechar ajuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>
         <div id="aviso-pendente-catalogo"></div>
@@ -175,7 +176,7 @@
       <!-- Pedidos -->
       <section data-pagina="pedidos" class="oculto">
         <div class="page-header">
-          <div><h1>Pedidos</h1><p>Pedidos que os clientes fizeram no assistente de IA ou na sua vitrine. A lista se atualiza sozinha a cada 20 segundos.</p></div>
+          <div><h1>Pedidos</h1><p>Pedidos que os clientes fizeram no assistente de IA ou na sua loja online. A lista se atualiza sozinha a cada 20 segundos.</p></div>
           <div class="acoes"><button class="btn btn-outline" id="btn-atualizar-pedidos" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg>Atualizar agora</button></div>
         </div>
         <div class="callout como-funciona" data-ajuda="pedidos">
@@ -197,7 +198,7 @@
         <div class="callout como-funciona" data-ajuda="clientes">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
           <div><b>Como funciona</b>
-            <ol><li><span class="n">1</span>Todo pedido, no assistente ou na vitrine, traz o nome e o WhatsApp do cliente.</li><li><span class="n">2</span>Na hora do pedido, o próprio cliente escolhe se quer receber novidades.</li><li><span class="n">3</span>Escreva um aviso uma vez e mande para quem aceitou, um por um, pelo seu WhatsApp.</li></ol></div>
+            <ol><li><span class="n">1</span>Todo pedido, no assistente ou na loja online, traz o nome e o WhatsApp do cliente.</li><li><span class="n">2</span>Na hora do pedido, o próprio cliente escolhe se quer receber novidades.</li><li><span class="n">3</span>Escreva um aviso uma vez e mande para quem aceitou, um por um, pelo seu WhatsApp.</li></ol></div>
           <button class="btn btn-ghost btn-icon btn-sm fechar" data-fechar-ajuda type="button" aria-label="Fechar ajuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>
         <div class="stat-grid quatro" id="stats-clientes"></div>
@@ -225,7 +226,7 @@
       <!-- Ajuda -->
       <section data-pagina="ajuda" class="oculto">
         <div class="page-header">
-          <div><h1>Ajuda</h1><p>Como usar o Pontus no dia a dia. Busque pelo que você quer fazer ou escolha um assunto.</p></div>
+          <div><h1>Ajuda</h1><p>Como usar a Vitrine no dia a dia. Busque pelo que você quer fazer ou escolha um assunto.</p></div>
         </div>
         <div class="ajuda-busca">
           <label class="sr-only" for="busca-ajuda">Buscar na ajuda</label>
@@ -245,8 +246,8 @@
 
         <div class="card ajuda-grupo" id="ajuda-comecar">
           <div class="card-header"><h2>Primeiros passos</h2></div>
-          <details class="ajuda-item"><summary>Como o Pontus funciona?</summary><div>
-            <p>Seus clientes perguntam no Muse, no ChatGPT ou em outro assistente de IA, ou entram na sua vitrine. Eles veem só os seus produtos e serviços, com o preço que você cadastrou, e montam o pedido. O pedido chega pronto no WhatsApp da sua empresa, e você combina pagamento e entrega por lá.</p>
+          <details class="ajuda-item"><summary>Como a Vitrine funciona?</summary><div>
+            <p>Seus clientes perguntam no Muse, no ChatGPT ou em outro assistente de IA, ou entram na sua loja online. Eles veem só os seus produtos e serviços, com o preço que você cadastrou, e montam o pedido. O pedido chega pronto no WhatsApp da sua empresa, e você combina pagamento e entrega por lá.</p>
             <p>Nada é inventado: se não está no seu catálogo, o cliente não vê.</p></div></details>
           <details class="ajuda-item"><summary>Por onde eu começo?</summary><div><ol>
             <li>Cadastre seus produtos e serviços em <b>Catálogo</b>, um por um ou com uma planilha.</li>
@@ -259,14 +260,14 @@
         <div class="card ajuda-grupo" id="ajuda-catalogo">
           <div class="card-header"><h2>Catálogo</h2></div>
           <details class="ajuda-item"><summary>Como cadastro um produto?</summary><div>
-            <p>Em <b>Catálogo</b>, toque em <b>Adicionar</b>, deixe marcado <b>Produto</b> e preencha nome, preço e estoque. Categoria e descrição ajudam o cliente a encontrar e escolher. O código você pode deixar em branco, que o Pontus cria sozinho.</p>
-            <p>Mudou o preço ou o estoque? Toque em <b>Editar</b>. Vale na hora para o assistente e para a vitrine.</p></div></details>
+            <p>Em <b>Catálogo</b>, toque em <b>Adicionar</b>, deixe marcado <b>Produto</b> e preencha nome, preço e estoque. Categoria e descrição ajudam o cliente a encontrar e escolher. O código você pode deixar em branco, que a Vitrine cria sozinho.</p>
+            <p>Mudou o preço ou o estoque? Toque em <b>Editar</b>. Vale na hora para o assistente e para a loja online.</p></div></details>
           <details class="ajuda-item"><summary>Como cadastro um serviço (corte, conserto, instalação…)?</summary><div>
             <p>Em <b>Catálogo → Adicionar</b>, escolha <b>Serviço</b>. Serviço não tem estoque: fica disponível enquanto estiver no catálogo.</p>
             <p>Se o valor depende do caso, marque <b>Preço “a partir de”</b>. O cliente vê, por exemplo, “a partir de R$ 60,00”, e você combina o valor final no WhatsApp.</p>
             <p>Quando o pedido tem só serviços, ele chega como <b>Pedido de agendamento</b>, com o dia e o horário que o cliente prefere. Você confirma o horário no WhatsApp.</p></div></details>
           <details class="ajuda-item"><summary>Como cadastro tudo de uma vez com uma planilha?</summary><div>
-            <p>Monte a planilha no Excel ou no Google Planilhas e salve como <b>CSV</b>. Em <b>Catálogo → Importar</b>, escolha o arquivo. Antes de mudar qualquer coisa, o Pontus mostra o que é novo, o que muda e o que fica igual. Você confere e toca em <b>Importar produtos</b>.</p>
+            <p>Monte a planilha no Excel ou no Google Planilhas e salve como <b>CSV</b>. Em <b>Catálogo → Importar</b>, escolha o arquivo. Antes de mudar qualquer coisa, a Vitrine mostra o que é novo, o que muda e o que fica igual. Você confere e toca em <b>Importar produtos</b>.</p>
             <div class="tabela-ajuda"><table>
               <thead><tr><th>Coluna</th><th>Precisa?</th><th>Exemplo</th></tr></thead>
               <tbody>
@@ -290,7 +291,7 @@
           <details class="ajuda-item"><summary>Por que um produto não aparece para o cliente?</summary><div><ul>
             <li><b>Estoque zerado:</b> produto com estoque 0 não é oferecido. Atualize o estoque, ou ligue <b>Produtos sem estoque</b> em Assistentes de IA.</li>
             <li><b>Nome diferente do que o cliente procura:</b> veja em <b>Resultados → Procuraram e você não tem</b> as palavras que os clientes usam, e ponha essas palavras no nome ou na descrição.</li></ul></div></details>
-          <details class="ajuda-item"><summary>Dá para ligar o Pontus ao sistema da minha empresa?</summary><div>
+          <details class="ajuda-item"><summary>Dá para ligar a Vitrine ao sistema da minha empresa?</summary><div>
             <p>Ainda não. A ligação automática com o sistema da empresa (ERP) está prevista para 2027. Até lá, use <b>Exportar</b> e <b>Importar</b> para atualizar tudo de uma vez.</p></div></details>
         </div>
 
@@ -298,16 +299,16 @@
           <div class="card-header"><h2>Seus clientes comprando</h2></div>
           <details class="ajuda-item"><summary>Como divulgo para os meus clientes?</summary><div>
             <p>Em <b>Assistentes de IA → Link para seus clientes</b> estão o link da sua empresa e o QR Code. Mande o link no WhatsApp, ponha na bio do Instagram e imprima o QR Code para o balcão, a sacola ou o cartão.</p>
-            <p>Quem abre o link vê o botão <b>Abrir no Muse</b>, outros assistentes como opção e a sua vitrine.</p>
+            <p>Quem abre o link vê o botão <b>Abrir no Muse</b>, outros assistentes como opção e a sua loja online.</p>
             <button class="btn btn-outline btn-sm" type="button" data-secao="assistentes">Ver meu link e QR Code</button></div></details>
           <details class="ajuda-item"><summary>Como o cliente compra pelo Muse, ChatGPT ou Claude?</summary><div><ol>
             <li>Na primeira vez, o cliente adiciona a sua loja nas configurações do assistente, colando o <b>endereço da loja</b>. Esse endereço aparece na página do seu link, com um botão de copiar.</li>
             <li>O assistente pede para o cliente autorizar. Ele informa nome e WhatsApp, se quiser.</li>
             <li>Pronto: ele pergunta, escolhe e confirma. O assistente entrega um link que abre o seu WhatsApp com o pedido escrito.</li></ol>
             <p>Das próximas vezes, basta abrir o link da sua empresa ou perguntar pela loja no assistente.</p></div></details>
-          <details class="ajuda-item"><summary>O que é a vitrine?</summary><div>
+          <details class="ajuda-item"><summary>O que é a loja online?</summary><div>
             <p>É a página da sua loja para quem não usa assistente de IA. O cliente busca, escolhe, informa nome e WhatsApp e envia. O pedido chega igual ao do assistente. Ela fica no seu link, em “Ou veja os produtos e peça por aqui mesmo”.</p>
-            <p>A vitrine mostra preço e se o item está disponível, mas nunca a quantidade em estoque. Se o cliente não acha o que procura, ela oferece perguntar direto no seu WhatsApp.</p></div></details>
+            <p>A loja online mostra preço e se o item está disponível, mas nunca a quantidade em estoque. Se o cliente não acha o que procura, ela oferece perguntar direto no seu WhatsApp.</p></div></details>
           <details class="ajuda-item"><summary>Como mudo a pergunta que abre no assistente?</summary><div>
             <p>Em <b>Assistentes de IA → Link para seus clientes</b>, edite a pergunta inicial (até 600 caracteres) e toque em <b>Salvar pergunta</b>. Ela vale para todos os botões do link.</p></div></details>
           <details class="ajuda-item"><summary>O cliente pode repetir um pedido?</summary><div>
@@ -318,9 +319,9 @@
           <div class="card-header"><h2>Pedidos</h2></div>
           <details class="ajuda-item"><summary>Como o pedido chega para mim?</summary><div>
             <p>Quando o cliente confirma, o pedido já aparece em <b>Pedidos</b>, com itens, quantidades, total, nome, WhatsApp e observação. O cliente recebe um link que abre o seu WhatsApp com tudo escrito, e só precisa enviar.</p>
-            <p>A lista de pedidos se atualiza sozinha a cada 20 segundos e mostra se o pedido veio do assistente ou da vitrine.</p></div></details>
+            <p>A lista de pedidos se atualiza sozinha a cada 20 segundos e mostra se o pedido veio do assistente ou da loja online.</p></div></details>
           <details class="ajuda-item"><summary>E o pagamento e a entrega?</summary><div>
-            <p>Você combina com o cliente no WhatsApp, do seu jeito. O Pontus não cobra o cliente nem guarda dados de pagamento.</p></div></details>
+            <p>Você combina com o cliente no WhatsApp, do seu jeito. A Vitrine não cobra o cliente nem guarda dados de pagamento.</p></div></details>
           <details class="ajuda-item"><summary>Como cancelo um pedido?</summary><div>
             <p>Em <b>Pedidos</b>, toque em <b>Cancelar pedido</b>. Ele sai das contas de Resultados. O assistente nunca cancela nem altera pedidos sozinho.</p></div></details>
           <details class="ajuda-item"><summary>O estoque baixa sozinho quando sai um pedido?</summary><div>
@@ -333,7 +334,7 @@
             <li><b>Pedidos</b> e <b>Valor em pedidos:</b> do período escolhido (7 ou 30 dias), sem os cancelados, comparados com o período anterior.</li>
             <li><b>Clientes novos:</b> quem comprou pela primeira vez no período.</li>
             <li><b>Voltaram a comprar:</b> quem já era cliente ou comprou mais de uma vez no período.</li>
-            <li><b>Mais pedidos:</b> o que mais saiu, e quantos pedidos vieram do assistente e da vitrine.</li></ul></div></details>
+            <li><b>Mais pedidos:</b> o que mais saiu, e quantos pedidos vieram do assistente e da loja online.</li></ul></div></details>
           <details class="ajuda-item"><summary>O que é “Procuraram e você não tem”?</summary><div>
             <p>São as buscas dos seus clientes que não encontraram nada no seu catálogo. Cada linha é uma venda que pode estar escapando.</p>
             <ul><li><b>Cadastrar produto</b> abre o cadastro já com o nome procurado.</li>
@@ -346,13 +347,13 @@
         <div class="card ajuda-grupo" id="ajuda-clientes">
           <div class="card-header"><h2>Clientes e avisos</h2></div>
           <details class="ajuda-item"><summary>De onde vem a lista de clientes?</summary><div>
-            <p>Todo pedido, no assistente ou na vitrine, traz o nome e o WhatsApp do cliente. Em <b>Clientes</b> você vê quantos pedidos cada um fez, quanto gastou e a última compra. <b>Exportar</b> baixa a lista numa planilha.</p></div></details>
+            <p>Todo pedido, no assistente ou na loja online, traz o nome e o WhatsApp do cliente. Em <b>Clientes</b> você vê quantos pedidos cada um fez, quanto gastou e a última compra. <b>Exportar</b> baixa a lista numa planilha.</p></div></details>
           <details class="ajuda-item"><summary>Como mando uma novidade ou promoção?</summary><div><ol>
             <li>Em <b>Clientes → Avisar quem aceitou</b>, escreva a mensagem. Use <b>{nome}</b> onde quiser o primeiro nome do cliente.</li>
             <li>Toque em <b>Avisar</b> em cada cliente. O WhatsApp abre com a mensagem pronta, e você só envia.</li></ol>
             <p>No fim de toda mensagem vai “Para não receber mais, responda SAIR.”</p></div></details>
           <details class="ajuda-item"><summary>Por que alguns clientes não têm o botão Avisar?</summary><div>
-            <p>Só recebe novidades quem aceitou, e quem aceita é o próprio cliente, na hora do pedido: marcando a caixa na vitrine ou respondendo ao assistente. Você não pode marcar por ele. É o que a lei de proteção de dados (LGPD) pede, e evita que seu WhatsApp seja denunciado como spam.</p></div></details>
+            <p>Só recebe novidades quem aceitou, e quem aceita é o próprio cliente, na hora do pedido: marcando a caixa na loja online ou respondendo ao assistente. Você não pode marcar por ele. É o que a lei de proteção de dados (LGPD) pede, e evita que seu WhatsApp seja denunciado como spam.</p></div></details>
           <details class="ajuda-item"><summary>Um cliente pediu para parar. O que faço?</summary><div>
             <p>Em <b>Clientes</b>, toque em <b>Parar de enviar</b> no nome dele. Ele continua na lista, sem o botão Avisar. Só ele pode aceitar de novo, num próximo pedido.</p></div></details>
           <details class="ajuda-item"><summary>Dá para mandar para todos de uma vez?</summary><div>
@@ -366,20 +367,20 @@
             <p>Em <b>Assistentes de IA</b>, nos cartões “O que os assistentes podem ver” e “O que os assistentes podem fazer”, você liga ou desliga:</p>
             <ul><li><b>Iniciar pedidos:</b> desligado, o assistente só informa.</li>
             <li><b>Produtos sem estoque:</b> desligado, item sem estoque não aparece.</li>
-            <li><b>Dados da loja:</b> horário, entrega, pagamento e endereço, no assistente e na vitrine.</li></ul>
+            <li><b>Dados da loja:</b> horário, entrega, pagamento e endereço, no assistente e na loja online.</li></ul>
             <button class="btn btn-outline btn-sm" type="button" data-secao="assistentes">Ir para Assistentes de IA</button></div></details>
           <details class="ajuda-item"><summary>Como desconecto um cliente do assistente?</summary><div>
             <p>Em <b>Assistentes de IA</b>, na lista de conexões, toque em <b>Desconectar</b>. O acesso dele cai na hora.</p></div></details>
           <details class="ajuda-item"><summary>Onde vejo tudo o que aconteceu?</summary><div>
-            <p>Em <b>Atividade</b> fica o registro do que foi feito por você, pelos assistentes, pela vitrine e pelo sistema, e do que está previsto. Dá para filtrar por assunto e baixar o registro.</p></div></details>
+            <p>Em <b>Atividade</b> fica o registro do que foi feito por você, pelos assistentes, pela loja online e pelo sistema, e do que está previsto. Dá para filtrar por assunto e baixar o registro.</p></div></details>
           <details class="ajuda-item"><summary>Como mudo os dados da minha empresa?</summary><div>
-            <p>Em <b>Dados da empresa</b>: nome, WhatsApp, horário, entrega, pagamento, garantia e endereço. O cliente vê essas informações no assistente e na vitrine.</p></div></details>
+            <p>Em <b>Dados da empresa</b>: nome, WhatsApp, horário, entrega, pagamento, garantia e endereço. O cliente vê essas informações no assistente e na loja online.</p></div></details>
           <details class="ajuda-item"><summary>Como coloco minha loja no ar?</summary><div>
-            <p>Você cadastra, configura e testa tudo sem pagar. Quando estiver pronto, toque em <b>Colocar loja no ar</b>, no topo do painel. Antes de pagar, dá para ver a prévia da vitrine e do link (só você vê). Depois, toque em <b>Ir para o pagamento</b> (R$ 19,90 por mês). Abre o pagamento da Kiwify. Quando o pagamento é aprovado, a loja entra no ar sozinha: cartão e Pix levam poucos minutos, e boleto, até 3 dias úteis. Se demorar, toque em <b>Já paguei, atualizar</b>.</p>
-            <p>Use o link do painel para pagar: é por ele que o Pontus sabe qual empresa assinou.</p>
+            <p>Você cadastra, configura e testa tudo sem pagar. Quando estiver pronto, toque em <b>Colocar loja no ar</b>, no topo do painel. Antes de pagar, dá para ver a prévia da loja online e do link (só você vê). Depois, toque em <b>Ir para o pagamento</b> (R$ 19,90 por mês). Abre o pagamento da Kiwify. Quando o pagamento é aprovado, a loja entra no ar sozinha: cartão e Pix levam poucos minutos, e boleto, até 3 dias úteis. Se demorar, toque em <b>Já paguei, atualizar</b>.</p>
+            <p>Use o link do painel para pagar: é por ele que a Vitrine sabe qual empresa assinou.</p>
             <button class="btn btn-outline btn-sm" type="button" data-colocar-no-ar>Colocar loja no ar</button></div></details>
           <details class="ajuda-item"><summary>Minha loja saiu do ar. O que aconteceu?</summary><div>
-            <p>Sem a assinatura em dia, o assistente, o link e a vitrine param de vender, e o cliente vê o botão para falar com você no WhatsApp. Seus produtos, pedidos e clientes continuam guardados, e o painel continua abrindo.</p>
+            <p>Sem a assinatura em dia, o assistente, o link e a loja online param de vender, e o cliente vê o botão para falar com você no WhatsApp. Seus produtos, pedidos e clientes continuam guardados, e o painel continua abrindo.</p>
             <ul><li><b>Pagamento recusado na renovação:</b> a Kiwify tenta de novo, e a loja fica no ar por mais 3 dias depois do vencimento.</li>
             <li><b>Cancelou:</b> a loja fica no ar até o fim do mês que já foi pago.</li>
             <li><b>Reembolso ou contestação no cartão:</b> a loja sai do ar na hora.</li></ul>
@@ -395,7 +396,7 @@
           <details class="ajuda-item"><summary>O assistente pode inventar um preço ou um produto?</summary><div>
             <p>Não. Ele só recebe o que está no seu catálogo. Se o cliente pede algo que você não tem, o assistente diz que não encontrou, e a busca aparece em Resultados.</p></div></details>
           <details class="ajuda-item"><summary>Preciso estar no iFood ou em outra plataforma?</summary><div>
-            <p>Não. O Pontus é o seu canal direto, sem comissão por pedido.</p></div></details>
+            <p>Não. A Vitrine é o seu canal direto, sem comissão por pedido.</p></div></details>
           <details class="ajuda-item"><summary>Quanto custa?</summary><div>
             <p>R$ 19,90 por mês, sem fidelidade e sem comissão por pedido. O pagamento é feito pela Kiwify (cartão, Pix ou boleto). As empresas que entraram no piloto continuam grátis (cortesia).</p></div></details>
           <details class="ajuda-item"><summary>Quais dados dos meus clientes ficam guardados?</summary><div>
@@ -427,7 +428,7 @@
       <!-- Meu sistema -->
       <section data-pagina="sistema" class="oculto">
         <div class="page-header">
-          <div><h1>Meu sistema <span class="tag tag-purple" style="vertical-align:middle;margin-left:6px">Em breve</span></h1><p>O Pontus vai ler produtos, preços e estoque do sistema que você já usa. Quando algo importante mudar, você aprova antes.</p></div>
+          <div><h1>Meu sistema <span class="tag tag-purple" style="vertical-align:middle;margin-left:6px">Em breve</span></h1><p>A Vitrine vai ler produtos, preços e estoque do sistema que você já usa. Quando algo importante mudar, você aprova antes.</p></div>
           <div class="acoes" style="flex-direction:column;align-items:flex-end;gap:6px" id="acoes-sistema">
             <button class="btn btn-outline oculto" id="btn-integ-sync" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg>Sincronizar agora</button>
             <span class="apoio oculto" id="apoio-sync">Mostra a prévia antes de mudar o catálogo</span>
@@ -502,8 +503,8 @@
             <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
               <div class="linkbox"><code id="convite-link"></code><button class="btn btn-primary btn-sm" id="btn-copiar-convite" type="button">Copiar link</button></div>
               <p class="apoio" style="margin:-4px 0 0">O cliente abre o link e toca em Abrir no Muse, que já abre com a pergunta escrita. Quem preferir pode escolher outro assistente. Mande no WhatsApp, no Instagram ou imprima o QR Code no balcão.</p>
-              <p class="apoio" style="margin:-6px 0 0">Quem não usa assistente toca em “veja os produtos” e faz o pedido na sua <a id="convite-vitrine" target="_blank" rel="noopener">vitrine</a>, que chega igualzinho no seu WhatsApp.</p>
-              <div class="callout oculto" id="convite-fora-do-ar" style="margin:12px 0 0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg><div><b>Por enquanto, só você vê o link e a vitrine (prévia).</b> Os clientes passam a ver quando a loja estiver no ar. <button class="btn btn-link btn-sm" type="button" data-colocar-no-ar style="padding:0">Colocar loja no ar</button></div></div>
+              <p class="apoio" style="margin:-6px 0 0">Quem não usa assistente toca em “veja os produtos” e faz o pedido na sua <a id="convite-vitrine" target="_blank" rel="noopener">loja online</a>, que chega igualzinho no seu WhatsApp.</p>
+              <div class="callout oculto" id="convite-fora-do-ar" style="margin:12px 0 0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg><div><b>Por enquanto, só você vê o link e a loja online (prévia).</b> Os clientes passam a ver quando a loja estiver no ar. <button class="btn btn-link btn-sm" type="button" data-colocar-no-ar style="padding:0">Colocar loja no ar</button></div></div>
               <form id="form-convite" class="campo" style="gap:8px">
                 <label for="convite-pergunta">Pergunta que abre no assistente <span class="ajuda">Ensina o cliente o que dá para fazer. Deixe vazio para usar a padrão.</span></label>
                 <textarea id="convite-pergunta" name="pergunta" maxlength="600"></textarea>
@@ -518,7 +519,7 @@
           <div class="card-header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><h2>Endereço do seu catálogo (conector MCP)</h2></div>
           <div class="card-body">
             <div class="linkbox"><code id="mcp-url"></code><button class="btn btn-secondary btn-sm" id="btn-copiar-mcp" type="button">Copiar endereço</button></div>
-            <p class="apoio" style="margin:10px 0 0">Na primeira vez, o assistente abre uma tela do Pontus para o cliente autorizar. A conexão vale só para a <span class="nome-inline"></span>.</p>
+            <p class="apoio" style="margin:10px 0 0">Na primeira vez, o assistente abre uma tela da Vitrine para o cliente autorizar. A conexão vale só para a <span class="nome-inline"></span>.</p>
           </div>
         </div>
         <div class="grade-duas">
@@ -534,7 +535,7 @@
           <div class="card-body">
             <ol class="passos">
               <li>Numa conversa nova, peça para criar um Custom Connector com o endereço acima, transporte streamable HTTP e autenticação OAuth.</li>
-              <li>Clique em Connect, informe nome e WhatsApp na tela do Pontus e autorize.</li>
+              <li>Clique em Connect, informe nome e WhatsApp na tela da Vitrine e autorize.</li>
               <li>Pergunte: “O que a <span class="nome-inline"></span> tem para cozinha?”</li>
             </ol>
             <p class="apoio" style="margin:10px 0 0">No ChatGPT e no Claude o caminho é parecido: conector personalizado com o mesmo endereço. Isso depende do plano e da conta em cada assistente.</p>
@@ -594,7 +595,7 @@
             <div class="botoes">
               <button class="btn btn-outline btn-sm" type="button" id="foto-escolher">Escolher foto</button>
               <button class="btn btn-ghost btn-sm oculto" type="button" id="foto-remover">Remover foto</button>
-              <span class="apoio" id="foto-apoio">JPG, PNG ou WebP. A foto aparece na vitrine e é enviada pelo assistente.</span>
+              <span class="apoio" id="foto-apoio">JPG, PNG ou WebP. A foto aparece na loja online e é enviada pelo assistente.</span>
             </div>
             <input type="file" id="foto-arquivo" accept="image/jpeg,image/png,image/webp" class="sr-only" tabindex="-1">
           </div>
@@ -614,13 +615,13 @@
 <dialog class="dialogo" id="dlg-no-ar" aria-labelledby="dlg-no-ar-titulo">
   <div class="d-corpo">
     <h2 id="dlg-no-ar-titulo">Colocar a loja no ar</h2>
-    <p>Com a loja no ar, seus clientes compram pelo Muse, pelo ChatGPT, pelo seu link e pela vitrine, e o pedido chega no seu WhatsApp.</p>
+    <p>Com a loja no ar, seus clientes compram pelo Muse, pelo ChatGPT, pelo seu link e pela loja online, e o pedido chega no seu WhatsApp.</p>
     <div class="checklista" id="no-ar-lista"></div>
     <div class="no-ar-preco"><div><b>R$ 19,90</b><span>por mês</span></div><p class="apoio">Sem fidelidade e sem comissão por pedido. Pague com cartão, Pix ou boleto pela Kiwify.</p></div>
     <p class="apoio" id="no-ar-consequencia" style="margin:12px 0 0">O pagamento abre numa nova aba. Assim que for aprovado, a loja entra no ar sozinha.</p>
   </div>
   <div class="d-rodape">
-    <a class="btn btn-outline" id="no-ar-previa" target="_blank" rel="noopener">Ver prévia da vitrine</a>
+    <a class="btn btn-outline" id="no-ar-previa" target="_blank" rel="noopener">Ver prévia da loja online</a>
     <a class="btn btn-primary" id="no-ar-pagar" target="_blank" rel="noopener" data-assinar>Ir para o pagamento</a>
   </div>
 </dialog>

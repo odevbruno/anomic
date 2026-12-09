@@ -43,7 +43,7 @@ test("empresa nova nasce sem assinatura: loja fora do ar, painel aberto com o li
   assert.equal(u.origin + u.pathname, "https://pay.kiwify.com.br/teste123");
   assert.equal(u.searchParams.get("sck"), SLUG);
   assert.equal(u.searchParams.get("email"), "ze@oficina.exemplo");
-  // Assistente, vitrine e link não vendem.
+  // Assistente, loja online e link não vendem.
   const r = await rpc("tools/call", { name: "buscar_produtos", arguments: { busca: "óleo" } });
   assert.equal(r.result.isError, true);
   assert.match(r.result.content[0].text, /temporariamente indisponível/);
@@ -58,7 +58,7 @@ test("empresa nova nasce sem assinatura: loja fora do ar, painel aberto com o li
   assert.equal((await painel.get("/api/produtos")).status, 200);
 });
 
-test("o dono logado vê a prévia do link e da vitrine; os clientes não", async () => {
+test("o dono logado vê a prévia do link e da loja online; os clientes não", async () => {
   const v = await painel.get(`/v/${SLUG}`);
   assert.match(v.texto, /Prévia:/);
   assert.match(v.texto, /Troca de óleo/);
@@ -101,7 +101,7 @@ test("compra aprovada pelo link (sck) põe a loja no ar até o fim do período",
   const b = await rpc("tools/call", { name: "buscar_produtos", arguments: { busca: "óleo" } });
   assert.ok(!b.result.isError);
   const ativ = (await painel.get("/api/atividade?categoria=empresa")).json.feito;
-  assert.equal(ativ[0].acao, "assinou o Pontus");
+  assert.equal(ativ[0].acao, "assinou a Vitrine");
   assert.equal(ativ[0].atorNome, "Kiwify");
 });
 

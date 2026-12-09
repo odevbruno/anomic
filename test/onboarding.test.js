@@ -98,7 +98,7 @@ test("página /demo antiga saiu: o link leva para a demonstração da home", asy
 test("roteamento da Vercel (?__p=) chega nas mesmas rotas", async () => {
   const r = await fetch(s.base + "/api/router?__p=/api/health");
   assert.equal(r.status, 200);
-  assert.equal((await r.json()).produto, "pontus");
+  assert.equal((await r.json()).produto, "vitrine");
   const w = await fetch(s.base + "/api/router?__p=/.well-known/oauth-protected-resource/api/mcp/padaria-pao-quente");
   assert.equal(w.status, 200);
   assert.match((await w.json()).resource, /\/api\/mcp\/padaria-pao-quente$/);

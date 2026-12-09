@@ -1,4 +1,4 @@
-// Servidor local do Pontus — arquivos estáticos + as mesmas rotas do deploy.
+// Servidor local da Vitrine — arquivos estáticos + as mesmas rotas do deploy.
 // Uso: npm run dev  (abre em http://localhost:5173)
 // Sem DATABASE_URL, usa Postgres embutido (PGlite) em data/pglite/.
 const http = require("http");
@@ -16,7 +16,7 @@ const TYPES = {
   ".woff2": "font/woff2",
 };
 // Só estes arquivos são servidos como estáticos (nada de lib/, data/, .env…).
-const ESTATICOS = new Set(["/index.html", "/painel.html", "/painel.js", "/ui.css", "/tema.js", "/vitrine.js",
+const ESTATICOS = new Set(["/favicon.svg", "/index.html", "/painel.html", "/painel.js", "/ui.css", "/tema.js", "/vitrine.js",
   "/fonts/figtree-400.woff2", "/fonts/figtree-500.woff2", "/fonts/figtree-600.woff2"]);
 
 // Carrega .env local (se existir) sem depender de pacote externo.
@@ -59,7 +59,7 @@ if (require.main === module) {
   const PORT = process.env.PORT || 5173;
   const db = require("./lib/db");
   criarServidor().listen(PORT, async () => {
-    console.log(`Pontus rodando em http://localhost:${PORT}`);
+    console.log(`Vitrine rodando em http://localhost:${PORT}`);
     console.log(`Painel da empresa: http://localhost:${PORT}/painel`);
     console.log(`Banco: ${db.modo()}`);
   });

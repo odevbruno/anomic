@@ -1,5 +1,5 @@
 // Resultados (o que procuraram e não acharam), clientes com aceite de
-// novidades, vitrine pública com pedido no WhatsApp e "repetir pedido" no MCP.
+// novidades, loja online pública com pedido no WhatsApp e "repetir pedido" no MCP.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { subir, cliente, conectarOAuth, mcpRpc } = require("./ajuda");
@@ -22,7 +22,7 @@ test.after(async () => { await s.fechar(); await require("../lib/db").fechar(); 
 const postar = (caminho, corpo) => fetch(s.base + caminho, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(corpo) })
   .then(async (r) => ({ status: r.status, json: await r.json() }));
 
-test("buscas do assistente e da vitrine entram em Resultados; o que não achou vira sugestão", async () => {
+test("buscas do assistente e da loja online entram em Resultados; o que não achou vira sugestão", async () => {
   await rpc("tools/call", { name: "buscar_produtos", arguments: { busca: "caderno" } });
   await rpc("tools/call", { name: "buscar_produtos", arguments: { busca: "calculadora científica" } });
   await rpc("tools/call", { name: "buscar_produtos", arguments: { busca: "calculadora científica" } }); // repetida em 2 min: conta uma vez
@@ -53,12 +53,12 @@ test("vitrine: página pública lista só o que tem estoque e o pedido chega mon
   const htmlTxt = await pag.text();
   const dados = JSON.parse(htmlTxt.match(/id="vt-dados">(.*?)<\/script>/s)[1]);
   assert.deepEqual(dados.produtos.map((p) => p.codigo).sort(), ["CAD-10", "LAP-24", "P0001"]);
-  assert.ok(!("estoque" in dados.produtos[0]), "a vitrine não expõe a quantidade em estoque");
+  assert.ok(!("estoque" in dados.produtos[0]), "a loja online não expõe a quantidade em estoque");
   const r = await postar(`/api/vitrine/${SLUG}/pedido`, { itens: [{ codigo: "CAD-10", quantidade: 2 }, { codigo: "LAP-24", quantidade: 1 }], cliente: { nome: "Pedro Alves", telefone: "(77) 99111-2222", aceitaNovidades: true }, observacao: "Retiro amanhã" });
   assert.equal(r.status, 201, JSON.stringify(r.json));
   assert.equal(r.json.totalFormatado, "R$ 84,30");
   const msg = decodeURIComponent(new URL(r.json.whatsapp).searchParams.get("text"));
-  assert.match(msg, /Feito na vitrine da loja/);
+  assert.match(msg, /Feito na loja online/);
   assert.match(msg, /2x Caderno 10 matérias/);
   assert.match(r.json.whatsapp, /^https:\/\/wa\.me\/5577988884444/);
   const ped = (await painel.get("/api/pedidos")).json.pedidos[0];

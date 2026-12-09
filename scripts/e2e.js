@@ -1,4 +1,4 @@
-// Roteiro de teste ponta a ponta do Pontus com a empresa de exemplo
+// Roteiro de teste ponta a ponta da Vitrine com a empresa de exemplo
 // "Casa Aurora Utilidades" (FICTÍCIA) e a API fictícia "Gestor Fácil".
 //
 //   cadastrar → catálogo manual → conectar a API → catálogo no ar →
@@ -7,8 +7,8 @@
 //   pedido aparece no painel com status → mensagem montada para o WhatsApp
 //
 // Uso: npm run e2e   (sobe tudo em memória, numa porta livre, e derruba no fim)
-process.env.PONTUS_DB = process.env.PONTUS_DB || "memoria";
-process.env.PONTUS_PERMITIR_REDE_LOCAL = "1";
+process.env.VITRINE_DB = process.env.VITRINE_DB || "memoria";
+process.env.VITRINE_PERMITIR_REDE_LOCAL = "1";
 const { criarErp, CHAVE } = require("./erp-exemplo");
 const { subir, cliente, clienteSdk } = require("../test/ajuda");
 
@@ -34,7 +34,7 @@ function confere(cond, msg) { if (!cond) throw new Error(msg); }
   const painel = cliente(s.base);
   let mcpUrl, sdk, pedido;
 
-  console.log(`\nPontus em ${s.base} · API fictícia em ${erpUrl}\n`);
+  console.log(`\nVitrine em ${s.base} · API fictícia em ${erpUrl}\n`);
 
   await passo("1. Empresa se cadastra sozinha", async () => {
     const r = await painel.post("/api/conta/cadastrar", { nome: "Casa Aurora Utilidades", whatsapp: "(71) 98888-2222", email: "contato@casaaurora.exemplo", senha: "aurora-2026" });

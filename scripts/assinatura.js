@@ -18,7 +18,7 @@ const assinatura = require("../lib/assinatura");
     if (!["ativa", "cortesia", "pendente", "cancelada"].includes(status)) { console.error("Situação inválida."); process.exit(1); }
     const ate = status === "ativa" ? new Date(Date.now() + (Number(dias) || 30) * 86400000) : status === "cancelada" ? new Date() : null;
     await db.query("UPDATE empresas SET assinatura_status = $2, assinatura_ate = $3, assinatura_atualizada_em = now() WHERE id = $1", [e.id, status, ate]);
-    await atividade.registrar(e.id, { ator_tipo: "pontus", ator_nome: "Equipe Pontus", acao: `ajustou a assinatura para ${status}`, detalhe: ate ? `até ${ate.toLocaleDateString("pt-BR")}` : "", categoria: "empresa" });
+    await atividade.registrar(e.id, { ator_tipo: "plataforma", ator_nome: "Equipe Vitrine", acao: `ajustou a assinatura para ${status}`, detalhe: ate ? `até ${ate.toLocaleDateString("pt-BR")}` : "", categoria: "empresa" });
   }
   const atual = await db.one("SELECT * FROM empresas WHERE id = $1", [e.id]);
   console.log({ empresa: atual.nome, ...assinatura.publica(atual) });

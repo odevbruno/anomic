@@ -1,4 +1,4 @@
-// Roteador único do Pontus (servidor local e função da Vercel).
+// Roteador único da Vitrine (servidor local e função da Vercel).
 // Na Vercel, vercel.json reescreve /api/*, /oauth/* e /.well-known/* para
 // esta função, passando o caminho original em ?__p=.
 const { ErroHttp, withHelpers, lerCorpo, lerTexto, baseUrl, cors } = require("../lib/http");
@@ -45,7 +45,7 @@ async function sessaoEmpresa(req) {
 
 function urlMcp(req, slug) { return `${baseUrl(req)}/api/mcp/${slug}`; }
 
-// O dono logado pode ver a prévia do link e da vitrine antes de a loja entrar no ar.
+// O dono logado pode ver a prévia do link e da loja online antes de a loja entrar no ar.
 async function donoDaLoja(req, e) {
   const s = await auth.sessaoAtual(req);
   return !!s && s.empresa_id === e.id;
@@ -64,7 +64,7 @@ async function rotear(req, res) {
   // ---------- Saúde ----------
   if (path === "/api/health") {
     const [{ n_emp }] = await db.query("SELECT count(*)::int AS n_emp FROM empresas");
-    return res.status(200).json({ ok: true, produto: "pontus", versao: "2.0.0", banco: db.modo(), empresas: n_emp });
+    return res.status(200).json({ ok: true, produto: "vitrine", versao: "2.0.0", banco: db.modo(), empresas: n_emp });
   }
 
   // ---------- OAuth + MCP (públicos, CORS liberado) ----------
@@ -72,7 +72,7 @@ async function rotear(req, res) {
     cors(res, "GET, POST, DELETE, OPTIONS");
     if (m === "OPTIONS") return res.status(204).end();
     if ((r = path.match(/^\/api\/mcp(?:\/([a-z0-9-]+))?\/?$/))) {
-      return mcp.handler(req, res, r[1] || process.env.PONTUS_MCP_PADRAO || seed.DEMO_SLUG);
+      return mcp.handler(req, res, r[1] || (process.env.VITRINE_MCP_PADRAO || process.env.PONTUS_MCP_PADRAO) || seed.DEMO_SLUG);
     }
     return oauth.rotear(req, res, path, query);
   }
@@ -91,7 +91,7 @@ async function rotear(req, res) {
     return res.status(r2.status).json(r2.corpo);
   }
 
-  // ---------- Vitrine (pública) ----------
+  // ---------- Loja online (pública) ----------
   if ((r = path.match(/^\/v\/([a-z0-9-]+)\/?$/)) && m === "GET") {
     const e = await empresas.porSlug(r[1]);
     if (!e) return convite.paginaNaoEncontrada(res);
@@ -313,7 +313,7 @@ module.exports = async (req, res) => {
   } catch (e) {
     if (res.headersSent) return;
     if (e instanceof ErroHttp) return res.status(e.status).json({ error: e.message, ...(e.extra || {}) });
-    console.error("[pontus]", e);
+    console.error("[vitrine]", e);
     return res.status(500).json({ error: "Erro interno. Tente de novo em instantes." });
   }
 };

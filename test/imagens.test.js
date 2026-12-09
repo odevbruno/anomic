@@ -1,4 +1,4 @@
-// Foto do produto: envio pelo painel, validação, vitrine e assistente.
+// Foto do produto: envio pelo painel, validação, loja online e assistente.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { subir, cliente, conectarOAuth, mcpRpc } = require("./ajuda");
@@ -18,7 +18,7 @@ test.before(async () => {
 });
 test.after(async () => { await s.fechar(); await require("../lib/db").fechar(); });
 
-test("envia a foto, mostra na lista, na vitrine e no assistente", async () => {
+test("envia a foto, mostra na lista, na loja online e no assistente", async () => {
   let r = await painel.post("/api/produtos/CAD/imagem", { dados: "data:image/png;base64," + PNG });
   assert.equal(r.status, 200, r.texto);
   assert.match(r.json.produto.imagem, /^\/api\/imagens\//);
@@ -30,7 +30,7 @@ test("envia a foto, mostra na lista, na vitrine e no assistente", async () => {
   const b = await rpc("tools/call", { name: "buscar_produtos", arguments: { busca: "caderno" } });
   const sc = b.result.structuredContent;
   assert.equal(sc.produtos[0].imagem, s.base + r.json.produto.imagem);
-  assert.match(sc.vitrine, /\/v\//);
+  assert.match(sc.lojaOnline, /\/v\//);
   assert.match(b.result.content[0].text, /imagem/);
 });
 

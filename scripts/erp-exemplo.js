@@ -1,5 +1,5 @@
 // "Gestor Fácil" — API FICTÍCIA de um sistema de gestão (ERP), só para testar
-// a integração do Pontus. Simula um fornecedor com documentação própria:
+// a integração da Vitrine. Simula um fornecedor com documentação própria:
 //
 //   GET /v2/produtos?pagina=N        (3 produtos por página)
 //   Header: X-API-Key: chave-exemplo-123

@@ -1,4 +1,4 @@
-// Vitrine pública da loja (/v/<slug>): busca, categorias, carrinho e pedido
+// Loja online pública da loja (/v/<slug>): busca, categorias, carrinho e pedido
 // enviado pronto para o WhatsApp da loja. Regras (preço, estoque, limites)
 // ficam no servidor; aqui só a tela.
 (function () {
@@ -8,7 +8,7 @@
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var BRL = function (c) { return (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); };
   var norm = function (t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); };
-  var CHAVE = "pontus.carrinho." + loja.slug;
+  var CHAVE = "vitrine.carrinho." + loja.slug;
   var porCodigo = {};
   produtos.forEach(function (p) { porCodigo[p.codigo] = p; });
 
@@ -119,7 +119,7 @@
 
   var dlg = $("#vt-dlg"), form = $("#vt-form");
   try {
-    var c = JSON.parse(localStorage.getItem("pontus.cliente") || "null");
+    var c = JSON.parse(localStorage.getItem("vitrine.cliente") || "null");
     if (c) { form.nome.value = c.nome || ""; form.telefone.value = c.telefone || ""; }
   } catch (e) { /* */ }
   $("#vt-ver-pedido").addEventListener("click", function () {
@@ -148,7 +148,7 @@
       .then(function (x) {
         b.removeAttribute("aria-busy");
         if (!x.ok) return erro(x.j.error || "Não foi possível enviar o pedido. Tente de novo.");
-        try { localStorage.setItem("pontus.cliente", JSON.stringify({ nome: nome, telefone: form.telefone.value })); } catch (err) { /* */ }
+        try { localStorage.setItem("vitrine.cliente", JSON.stringify({ nome: nome, telefone: form.telefone.value })); } catch (err) { /* */ }
         carrinho = {}; salvar(); renderLista(); renderBarra();
         form.observacao.value = ""; form.quando.value = ""; form.aceitaNovidades.checked = false;
         $("#vt-ok-titulo").textContent = "Pedido " + x.j.numero + " registrado · " + x.j.totalFormatado;

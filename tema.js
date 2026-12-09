@@ -1,8 +1,8 @@
-// Tema claro/escuro do Pontus. Preferência pessoal, guardada no navegador.
+// Tema claro/escuro da Vitrine. Preferência pessoal, guardada no navegador.
 // O script inline no <head> já aplicou o tema antes da primeira pintura;
 // aqui ficam a troca, o observador do sistema e os controles.
 (function () {
-  var CHAVE = "pontus.tema"; // "sistema" | "claro" | "escuro"
+  var CHAVE = "vitrine.tema"; // "sistema" | "claro" | "escuro"
   var midia = window.matchMedia("(prefers-color-scheme: dark)");
 
   function preferencia() {
@@ -32,5 +32,5 @@
     if (e.target.closest("[data-tema-alternar]")) definir(escuro(preferencia()) ? "claro" : "escuro");
   });
   document.addEventListener("DOMContentLoaded", aplicar);
-  window.pontusTema = { definir: definir, preferencia: preferencia };
+  window.vitrineTema = { definir: definir, preferencia: preferencia };
 })();
