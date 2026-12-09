@@ -109,3 +109,19 @@ test("arquivos internos não são servidos como estáticos", async () => {
     assert.equal((await fetch(s.base + p)).status, 404, p);
   }
 });
+
+test("domínio novo e antigo: links usam o principal; quem chega pelo antigo aceito continua nele", async () => {
+  const { baseUrl } = require("../lib/http");
+  const req = (host) => ({ headers: { host, "x-forwarded-proto": "https" }, socket: {} });
+  const antes = { p: process.env.VITRINE_URL_PUBLICA, a: process.env.VITRINE_URLS_ACEITAS };
+  process.env.VITRINE_URL_PUBLICA = "https://vitrine.lat";
+  process.env.VITRINE_URLS_ACEITAS = "https://pontus-mu.vercel.app";
+  try {
+    assert.equal(baseUrl(req("vitrine.lat")), "https://vitrine.lat");
+    assert.equal(baseUrl(req("pontus-mu.vercel.app")), "https://pontus-mu.vercel.app");
+    assert.equal(baseUrl(req("atacante.com")), "https://vitrine.lat", "host desconhecido não vira URL pública");
+  } finally {
+    if (antes.p === undefined) delete process.env.VITRINE_URL_PUBLICA; else process.env.VITRINE_URL_PUBLICA = antes.p;
+    if (antes.a === undefined) delete process.env.VITRINE_URLS_ACEITAS; else process.env.VITRINE_URLS_ACEITAS = antes.a;
+  }
+});
