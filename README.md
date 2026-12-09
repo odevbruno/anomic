@@ -125,6 +125,10 @@ PONTUS_PERMITIR_REDE_LOCAL=1 npm run dev
    cliente e o acesso dele cai na hora. Em *Atividade* aparece tudo o que foi
    feito (por você, pelos assistentes, pelo sistema) e o que está previsto, com
    *Pular esta* e *Baixar registro* (CSV).
+10. **Fotos.** Cada produto ou serviço pode ter uma foto (JPG, PNG ou WebP, reduzida no
+   navegador). Ela fica no Vercel Blob, aparece na lista do catálogo e na vitrine, e o
+   assistente recebe o endereço da imagem junto com o produto. Se o chat não exibir
+   imagens, ele oferece o link da vitrine, onde a foto sempre aparece.
 10. **Vitrine (para quem não usa assistente).** Abra `/v/<slug>` (ou toque em
    *Ou veja os produtos e peça por aqui mesmo* na página do convite). Busque,
    adicione itens, toque em *Ver pedido*, preencha nome e WhatsApp e envie: o
@@ -186,7 +190,9 @@ O token vale só para a empresa autorizada.
 
 1. Crie um banco Postgres (ex.: Neon) e copie a connection string.
 2. Na Vercel, importe o repositório (framework "Other") e configure:
-   `DATABASE_URL`, `PONTUS_SEGREDO` (obrigatório), `PONTUS_URL_PUBLICA`, `CRON_SECRET`.
+   `DATABASE_URL`, `PONTUS_SEGREDO` (obrigatório), `PONTUS_URL_PUBLICA`, `CRON_SECRET`,
+   `BLOB_READ_WRITE_TOKEN` (fotos dos produtos; vem de um Blob store público da Vercel).
+   Sem o token, localmente as fotos ficam em `data/uploads/`; na Vercel o envio é recusado.
    Veja `.env.example`.
 3. Deploy. As tabelas são criadas sozinhas na primeira requisição.
    A sincronização com a API roda todo dia às 9h UTC (Vercel Cron) e a qualquer

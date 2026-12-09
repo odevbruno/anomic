@@ -171,6 +171,24 @@ async function rotear(req, res) {
     if (m === "GET") return res.status(200).json({ produtos: await produtos.listar(id, { incluirInativos: query.get("inativos") === "1" }) });
     if (m === "POST") return res.status(201).json({ produto: await produtos.criar(id, await lerCorpo(req)) });
   }
+  if ((r = path.match(/^\/api\/produtos\/([^/]+)\/imagem$/))) {
+    exigirJson(req);
+    const id = await sessaoEmpresa(req);
+    const sku = decodeURIComponent(r[1]);
+    if (m === "POST") {
+      const b = await lerCorpo(req, 2_500_000);
+      return res.status(200).json({ produto: await produtos.definirImagem(id, sku, b.dados) });
+    }
+    if (m === "DELETE") return res.status(200).json({ produto: await produtos.removerImagem(id, sku) });
+  }
+  if ((r = path.match(/^\/api\/imagens\/([^/]+)$/)) && m === "GET" && !process.env.BLOB_READ_WRITE_TOKEN) {
+    const f = require("../lib/imagens").lerLocal(r[1]);
+    if (!f) return res.status(404).json({ error: "Foto não encontrada." });
+    res.statusCode = 200;
+    res.setHeader("Content-Type", f.tipo);
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    return res.end(f.buf);
+  }
   if ((r = path.match(/^\/api\/produtos\/([^/]+)$/))) {
     exigirJson(req);
     const id = await sessaoEmpresa(req);

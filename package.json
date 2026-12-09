@@ -1,12 +1,13 @@
 {
   "dependencies": {
     "@electric-sql/pglite": "^0.6.2",
+    "@vercel/blob": "^2.9.0",
     "pg": "^8.23.1",
     "qrcode": "^1.5.4"
   },
   "description": "Pontus by 4nomic — catálogo da empresa dentro dos agentes de IA (Muse, ChatGPT, Claude) via MCP com OAuth, com o pedido montado no WhatsApp.",
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "license": "MIT",
   "name": "pontus",
@@ -23,5 +24,8 @@
   "version": "2.0.0",
   "devDependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2"
+  },
+  "overrides": {
+    "zod": "^4.6.7"
   }
 }

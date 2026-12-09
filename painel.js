@@ -323,6 +323,60 @@ async function carregarProdutos() {
   renderProdutos();
 }
 
+// ---------- Foto do produto ----------
+// Reduz no próprio navegador (máx. 1000 px) para o envio ser rápido e leve.
+function reduzirFoto(arquivo) {
+  return new Promise((resolve, reject) => {
+    if (!/^image\/(jpeg|png|webp)$/.test(arquivo.type)) return reject(new Error("Use uma foto JPG, PNG ou WebP."));
+    const url = URL.createObjectURL(arquivo);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const k = Math.min(1, 1000 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+      const g = c.getContext("2d");
+      g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(img, 0, 0, c.width, c.height);
+      const dataUrl = c.toDataURL("image/jpeg", 0.85);
+      if (dataUrl.length > 2_000_000) return reject(new Error("A foto ficou grande demais. Tente outra."));
+      resolve(dataUrl);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Não consegui abrir essa foto. Tente outra.")); };
+    img.src = url;
+  });
+}
+const enviarFoto = (sku, dataUrl) => api("POST", `/api/produtos/${encodeURIComponent(sku)}/imagem`, { dados: dataUrl });
+let fotoEstado = { atual: null, nova: null, remover: false };
+function previaFoto() {
+  const src = fotoEstado.remover ? null : fotoEstado.nova || fotoEstado.atual;
+  $("#foto-previa").innerHTML = src ? `<img src="${esc(src)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">` : ICONE.caixa;
+  $("#foto-remover").classList.toggle("oculto", !src);
+  $("#foto-escolher").textContent = src ? "Trocar foto" : "Escolher foto";
+}
+$("#foto-escolher").addEventListener("click", () => $("#foto-arquivo").click());
+$("#foto-arquivo").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  try { fotoEstado.nova = await reduzirFoto(f); fotoEstado.remover = false; erroForm($("#form-produto"), ""); previaFoto(); }
+  catch (err) { erroForm($("#form-produto"), err.message); }
+});
+$("#foto-remover").addEventListener("click", () => { fotoEstado.nova = null; fotoEstado.remover = true; previaFoto(); });
+// Trocar a foto direto da lista (vale também para produto que vem do seu sistema).
+let skuFotoLista = null;
+const inputFotoLista = Object.assign(document.createElement("input"), { type: "file", accept: "image/jpeg,image/png,image/webp", hidden: true });
+document.body.appendChild(inputFotoLista);
+inputFotoLista.addEventListener("change", async () => {
+  const f = inputFotoLista.files[0]; inputFotoLista.value = "";
+  if (!f || !skuFotoLista) return;
+  try {
+    const r = await enviarFoto(skuFotoLista, await reduzirFoto(f));
+    if (!r.ok) return toast(r.error || "Não foi possível enviar a foto.", "erro");
+    toast("Foto salva. Ela já aparece na vitrine.");
+    carregarProdutos();
+  } catch (err) { toast(err.message, "erro"); }
+});
+
 function renderProdutos() {
   const termo = $("#busca-produto").value.trim().toLowerCase();
   const filtros = { todos: () => true, chat: (p) => p.disponivel, sem: (p) => p.ativo && !p.disponivel, servicos: (p) => p.servico, mao: (p) => p.origem === "manual" };
@@ -341,6 +395,7 @@ function renderProdutos() {
   }
   el.innerHTML = lista.map((p) => `
     <div class="list-row produto${p.ativo ? "" : " inativo"}">
+      <button class="miniatura" type="button" data-foto="${esc(p.sku)}" title="${p.imagem ? "Trocar a foto" : "Adicionar foto"}" aria-label="${p.imagem ? "Trocar a foto de " : "Adicionar foto a "}${esc(p.nome)}" style="cursor:pointer;padding:0">${p.imagem ? `<img src="${esc(p.imagem)}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">` : ICONE.caixa}</button>
       <div class="principal">
         <div class="titulo"><span class="nome">${esc(p.nome)}</span><span class="tags">${tag("origem", p.origem)}${p.servico ? '<span class="tag tag-info">Serviço</span>' : ""}${!p.ativo ? '<span class="tag tag-neutral">Saiu do seu sistema</span>' : !p.disponivel ? '<span class="tag tag-danger">Sem estoque</span>' : ""}</span></div>
         <div class="apoio">Código ${esc(p.sku)}${p.categoria ? " · " + esc(p.categoria) : ""} · ${p.servico ? "sem controle de estoque" : p.estoque + " em estoque"}</div>
@@ -376,6 +431,8 @@ function abrirProduto(p) {
     f.preco.value = p.preco.toFixed(2).replace(".", ","); f.estoque.value = p.servico ? "" : p.estoque; f.sku.value = p.sku;
     f.tipo.value = p.tipo; f.aPartir.checked = !!p.precoAPartir;
   }
+  fotoEstado = { atual: p ? p.imagem : null, nova: null, remover: false };
+  previaFoto();
   ajustarTipo();
   $("#dlg-produto-titulo").textContent = p ? `Editar ${p.nome}` : f.tipo.value === "servico" ? "Adicionar serviço" : "Adicionar produto";
   $("#btn-prod-salvar").textContent = p ? "Salvar alterações" : "Adicionar ao catálogo";
@@ -432,6 +489,8 @@ document.addEventListener("click", (e) => { if (e.target.closest('[data-acao="no
 $("#lista-produtos").addEventListener("click", async (e) => {
   const ed = e.target.closest("[data-editar]");
   const rm = e.target.closest("[data-remover]");
+  const ft = e.target.closest("[data-foto]");
+  if (ft) { skuFotoLista = ft.dataset.foto; inputFotoLista.click(); }
   if (ed) abrirProduto(produtosCache.find((x) => x.sku === ed.dataset.editar));
   if (rm) {
     const p = produtosCache.find((x) => x.sku === rm.dataset.remover);
@@ -455,8 +514,15 @@ $("#form-produto").addEventListener("submit", async (e) => {
       ? await api("POST", "/api/produtos/" + encodeURIComponent(editandoSku), { tipo: d.tipo, nome: d.nome, categoria: d.categoria, descricao: d.descricao, preco: d.preco, estoque: d.estoque, aPartir: d.aPartir })
       : await api("POST", "/api/produtos", d);
     if (!r.ok) return erroForm(f, r.error || "Não foi possível salvar o produto.");
+    let avisoFoto = "";
+    if (fotoEstado.nova) {
+      const rf = await enviarFoto(r.produto.sku, fotoEstado.nova);
+      if (!rf.ok) avisoFoto = ` A foto não foi enviada (${rf.error || "tente de novo"}); use a foto da lista para tentar outra vez.`;
+    } else if (fotoEstado.remover && fotoEstado.atual) {
+      await api("DELETE", `/api/produtos/${encodeURIComponent(r.produto.sku)}/imagem`);
+    }
     $("#dlg-produto").close();
-    toast(editandoSku ? "Produto atualizado. O assistente já usa o valor novo." : `${r.produto.nome} entrou no catálogo com o código ${r.produto.sku}.`);
+    toast((editandoSku ? "Produto atualizado. O assistente já usa o valor novo." : `${r.produto.nome} entrou no catálogo com o código ${r.produto.sku}.`) + avisoFoto, avisoFoto ? "erro" : "ok");
     carregarProdutos();
     if (!$('[data-pagina="resultados"]').classList.contains("oculto")) carregarResultados();
   });

@@ -245,3 +245,5 @@ CREATE TABLE IF NOT EXISTS pagamentos_eventos (
   recebido_em   TIMESTAMPTZ NOT NULL DEFAULT now(),
   corpo         JSONB NOT NULL
 );
+ALTER TABLE produtos ADD COLUMN IF NOT EXISTS imagem_url TEXT;
+ALTER TABLE produtos ADD COLUMN IF NOT EXISTS imagem_pathname TEXT;

@@ -64,7 +64,7 @@
       return;
     }
     el.innerHTML = lista.slice(0, 300).map(function (p) {
-      return '<div class="vt-item' + (p.disponivel ? "" : " inativo") + '"><div class="vt-item-texto"><span class="vt-nome">' + esc(p.nome) + "</span>" +
+      return '<div class="vt-item' + (p.disponivel ? "" : " inativo") + '">' + (p.imagem ? '<img class="vt-foto" src="' + esc(p.imagem) + '" alt="' + esc(p.nome) + '" loading="lazy" width="72" height="72">' : "") + '<div class="vt-item-texto"><span class="vt-nome">' + esc(p.nome) + "</span>" +
         (p.descricao ? '<span class="apoio vt-desc">' + esc(p.descricao) + "</span>" : "") +
         '<span class="vt-preco">' + esc(p.precoFormatado) + "</span></div>" + controle(p) + "</div>";
     }).join("") + (lista.length > 300 ? '<p class="apoio" style="padding:12px 20px;margin:0">Mostrando 300 de ' + lista.length + ". Use a busca para achar o que precisa.</p>" : "");
