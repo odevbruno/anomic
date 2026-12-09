@@ -3,6 +3,50 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "pontus-mu.vercel.app"
+        }
+      ],
+      "destination": "https://vitrine.lat/",
+      "permanent": true
+    },
+    {
+      "source": "/painel",
+      "has": [
+        {
+          "type": "host",
+          "value": "pontus-mu.vercel.app"
+        }
+      ],
+      "destination": "https://vitrine.lat/painel",
+      "permanent": true
+    },
+    {
+      "source": "/c/:slug",
+      "has": [
+        {
+          "type": "host",
+          "value": "pontus-mu.vercel.app"
+        }
+      ],
+      "destination": "https://vitrine.lat/c/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/v/:slug",
+      "has": [
+        {
+          "type": "host",
+          "value": "pontus-mu.vercel.app"
+        }
+      ],
+      "destination": "https://vitrine.lat/v/:slug",
+      "permanent": true
+    },
+    {
       "source": "/demo",
       "destination": "/#demo",
       "permanent": false
