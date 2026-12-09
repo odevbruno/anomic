@@ -550,7 +550,7 @@ async function carregarPedidos() {
     <article class="card" style="padding:18px 20px">
       <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
         <div><div style="font-weight:600;font-size:15px;color:var(--foreground);display:flex;gap:8px;align-items:center;flex-wrap:wrap">Pedido ${p.numero} ${tag("pedido", p.status)}</div>
-          <div class="apoio">${quando(p.criadoEm)} · ${p.canal === "vitrine" ? "feito na vitrine" : "feito pelo " + esc(p.canal)}${p.canceladoEm ? " · cancelado " + quando(p.canceladoEm).toLowerCase() : ""}</div></div>
+          <div class="apoio">${quando(p.criadoEm)} · ${p.canal === "vitrine" ? "feito na loja online" : "feito pelo " + esc(p.canal)}${p.canceladoEm ? " · cancelado " + quando(p.canceladoEm).toLowerCase() : ""}</div></div>
         <b style="font-size:22px;font-weight:500;letter-spacing:-.02em;color:var(--foreground);font-variant-numeric:tabular-nums">${esc(p.totalFormatado)}</b>
       </div>
       <div style="display:flex;gap:10px;align-items:center;margin:14px 0 12px">${avatar(p.cliente.nome)}<span><span style="font-weight:500;color:var(--foreground)">${esc(p.cliente.nome)}</span><br><span class="apoio">${esc(p.cliente.telefoneFormatado)}${p.preferencia ? " · prefere " + esc(p.preferencia) : ""}${p.observacao ? " · " + esc(p.observacao) : ""}</span></span></div>
