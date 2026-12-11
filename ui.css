@@ -604,3 +604,11 @@ a.menu-item { text-decoration: none; }
 .no-ar-preco span { font-size: 12.5px; }
 .no-ar-preco p { margin: 0; color: var(--primary-soft-foreground); }
 .btn.desativado { opacity: .5; cursor: not-allowed; }
+
+/* Celular: campos com 16px (o iOS dá zoom na página abaixo disso) e botões grandes com área de toque confortável. */
+@media (max-width: 640px) {
+  .input, .campo input, .campo select, .campo textarea { font-size: 16px; }
+  .campo input, .campo select { height: 48px; }
+  .passo-caixa .campo input { height: 52px; }
+  .btn-lg { height: 52px; font-size: 15px; }
+}
